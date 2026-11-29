@@ -6,6 +6,7 @@ const trNow = () => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-G
 const STRONG = ["gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-flash-latest"];
 const STYLE = `Yazım kuralları:
 - Her madde 3-5 cümle: önce ne olduğunu, sonra bağlamı (neden şimdi, öncesinde ne vardı), sonra neden önemli olduğunu ya da sonraki adımı anlat. Okuru merak ettiren ama abartısız, akıcı bir dil kullan.
+- Başlıkları Türkçe cümle düzeninde yaz: yalnızca ilk harf ve özel adlar büyük (ör. "Nvidia, Güneydoğu Asya’ya sevkiyatı durdurdu").
 - Her maddede yalnızca en önemli 1-3 sayıyı ya da ifadeyi **çift yıldız** içinde yaz (ör. **13 milyar euro**); ülke ve kişi adlarını kalın yazma.
 - Yalnızca verilen bilgileri kullan; yeni bilgi, rakam ya da tahmin ekleme. Kaynak metni kelime kelime çevirme, kendi cümlelerinle yaz; 5 kelimeden uzun alıntı yapma.
 - Tarafsız ol; kişisel yorum, şaka ve taraf tutan sıfat kullanma. Siyasi konularda kimin ne dediğini aktar.
@@ -82,7 +83,7 @@ export async function weeklyBulletin({ prev, archive, detailPages, intl, key, us
     const fromTR = arr => (arr || []).map(m => { const cs = (m.nos || [m.no]).map(n => top[n - 1]).filter(Boolean); if (!cs.length || !m.baslik || !m.metin) return null;
       return { emoji: m.emoji || "•", baslik: m.baslik, metin: m.metin, kanca: m.kanca || "", n: cs[0].n, key: cs[0].key || null, kaynaklar: cs.flatMap(c => c.items).slice(0, 6).map(i => ({ s: i.s, u: i.u })) }; }).filter(Boolean);
     const fromW = arr => (arr || []).map(m => { const cs = (m.nos || []).map(n => wtop[n - 1]).filter(Boolean); if (!cs.length || !m.baslik || !m.metin) return null;
-      return { emoji: m.emoji || "•", baslik: m.baslik, metin: m.metin, kanca: m.kanca || "", n: cs.length, dis: true, kaynaklar: cs.slice(0, 4).map(i => ({ ad: i.s, u: i.u })) }; }).filter(Boolean);
+      return { emoji: m.emoji || "•", baslik: m.baslik, metin: m.metin, kanca: m.kanca || "", n: cs.length, dis: true, kaynaklar: cs.filter((i, k) => cs.findIndex(x => x.s === i.s) === k).slice(0, 4).map(i => ({ ad: i.s, u: i.u })) }; }).filter(Boolean);
     const bolumler = [
       { id: "turkiye", emoji: "🇹🇷", ad: "Türkiye Gündemi", maddeler: fromTR(ra.turkiye) },
       { id: "dunya", emoji: "🌍", ad: "Dünya Gündemi", maddeler: fromTR(ra.dunya) },

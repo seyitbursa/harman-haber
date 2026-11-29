@@ -930,6 +930,18 @@ body.in-game footer{display:none}
 .ng2-board.solved .ng2-cc,.ng2-board.solved .ng2-rc,.ng2-board.solved .ng2-corner{visibility:hidden;overflow:hidden;padding:0;border:0}
 .ng2-board.solved .ng2-c{border-color:transparent;background:transparent;cursor:default}
 .ng2-board.solved .ng2-c[data-v="1"]{background:var(--pic);box-shadow:0 0 0 1px var(--pic)}
+
+/* Girişim yatırımları */
+.inv-sum{margin:2px 0 4px;font-size:14.5px;color:var(--ink-2)} .inv-sum b{color:var(--ink)}
+.inv-list{list-style:none;margin:10px 0 0;padding:0}
+.inv-list li{padding:10px 0;border-top:1px solid var(--line)}
+.inv-list li:first-child{border-top:0}
+.inv-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px}
+.inv-amt{font-weight:800;font-size:14px;color:#047857;background:color-mix(in srgb,#10B981 14%,var(--surface));border-radius:7px;padding:1px 8px}
+.inv-tur{font-weight:700;font-size:12.5px;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-radius:7px;padding:1px 8px}
+.inv-d{font-size:12.5px;color:var(--ink-3)}
+.inv-list a{font-weight:600;text-decoration:none;color:var(--ink)} .inv-list a:hover{color:var(--accent)}
+.rl.inv-chip{color:#047857}
 footer{color:var(--ink-3);font-size:12.5px;padding:24px 0 0}
 footer p{margin:0 0 6px;max-width:70ch}
 footer button{border:0;background:none;color:var(--accent);font-weight:600;padding:0;cursor:pointer;font-size:12.5px}
@@ -1064,7 +1076,7 @@ footer button{border:0;background:none;color:var(--accent);font-weight:600;paddi
 <script>
 const ILLER = [["Adana", 36.986, 35.325], ["Adıyaman", 37.764, 38.276], ["Afyonkarahisar", 38.757, 30.543], ["Ağrı", 39.715, 43.04], ["Amasya", 40.653, 35.833], ["Ankara", 39.92, 32.854], ["Antalya", 36.908, 30.696], ["Artvin", 41.182, 41.822], ["Aydın", 37.845, 27.84], ["Balıkesir", 39.649, 27.886], ["Bilecik", 40.142, 29.979], ["Bingöl", 38.885, 40.494], ["Bitlis", 38.401, 42.108], ["Bolu", 40.736, 31.606], ["Burdur", 37.72, 30.291], ["Bursa", 40.196, 29.06], ["Çanakkale", 40.156, 26.413], ["Çankırı", 40.6, 33.615], ["Çorum", 40.549, 34.953], ["Denizli", 37.774, 29.087], ["Diyarbakır", 37.914, 40.217], ["Edirne", 41.677, 26.556], ["Elazığ", 38.674, 39.223], ["Erzincan", 39.739, 39.49], ["Erzurum", 39.909, 41.277], ["Eskişehir", 39.777, 30.521], ["Gaziantep", 37.059, 37.383], ["Giresun", 40.917, 38.387], ["Gümüşhane", 40.46, 39.472], ["Hakkari", 37.574, 43.741], ["Hatay", 36.207, 36.157], ["Isparta", 37.764, 30.552], ["Mersin", 36.812, 34.639], ["İstanbul", 41.014, 28.95], ["İzmir", 38.413, 27.138], ["Kars", 40.598, 43.085], ["Kastamonu", 41.378, 33.775], ["Kayseri", 38.732, 35.485], ["Kırklareli", 41.735, 27.225], ["Kırşehir", 39.146, 34.164], ["Kocaeli", 40.765, 29.929], ["Konya", 37.871, 32.485], ["Kütahya", 39.424, 29.983], ["Malatya", 38.35, 38.317], ["Manisa", 38.612, 27.426], ["Kahramanmaraş", 37.585, 36.926], ["Mardin", 37.313, 40.744], ["Muğla", 37.218, 28.366], ["Muş", 38.732, 41.485], ["Nevşehir", 38.625, 34.712], ["Niğde", 37.966, 34.679], ["Ordu", 40.978, 37.89], ["Rize", 41.021, 40.522], ["Sakarya", 40.781, 30.403], ["Samsun", 41.28, 36.336], ["Siirt", 37.929, 41.941], ["Sinop", 42.027, 35.163], ["Sivas", 39.748, 37.016], ["Tekirdağ", 40.978, 27.511], ["Tokat", 40.314, 36.554], ["Trabzon", 41.005, 39.727], ["Tunceli", 39.099, 39.544], ["Şanlıurfa", 37.167, 38.794], ["Uşak", 38.674, 29.406], ["Van", 38.495, 43.383], ["Yozgat", 39.82, 34.804], ["Zonguldak", 41.451, 31.793], ["Aksaray", 38.373, 34.025], ["Bayburt", 40.256, 40.223], ["Karaman", 37.181, 33.215], ["Kırıkkale", 39.845, 33.506], ["Batman", 37.887, 41.132], ["Şırnak", 37.514, 42.454], ["Bartın", 41.636, 32.337], ["Ardahan", 41.109, 42.702], ["Iğdır", 39.924, 44.045], ["Yalova", 40.655, 29.277], ["Karabük", 41.205, 32.628], ["Kilis", 36.716, 37.115], ["Osmaniye", 37.074, 36.248], ["Düzce", 40.839, 31.164]];
 const CATS = [
-  {id:"all",label:"Tümü"},{id:"gundem",label:"Gündem"},{id:"siyaset",label:"Siyaset"},{id:"ekonomi",label:"Ekonomi"},
+  {id:"all",label:"Tümü"},{id:"gundem",label:"Gündem"},{id:"siyaset",label:"Siyaset"},{id:"ekonomi",label:"Ekonomi"},{id:"girisim",label:"Girişim"},
   {id:"dunya",label:"Dünya"},{id:"spor",label:"Spor"},{id:"saglik",label:"Sağlık"},{id:"magazin",label:"Magazin"},{id:"yapayzeka",label:"Yapay zekâ"},{id:"teknoloji",label:"Teknoloji"}
 ];
 // Özel bölümler sekme çubuğunda değil, Keşfet sayfasında; adresleri (#kornokta…) çalışmaya devam eder
@@ -1473,6 +1485,7 @@ function render(){
 
   if (view === "feed" && !q){ const al = quakeAlert(); if (al) top.appendChild(al); }
   if (view === "feed" && cat === "spor" && !q){ const spm = sportsModule(); if (spm) top.appendChild(spm); }
+  if (view === "feed" && cat === "girisim" && !q){ const im = invModule(); if (im) top.appendChild(im); }
   if (view === "feed" && cat === "ekonomi" && !q){ const ne = nextSection(nextEvents(), "Yaklaşan kararlar ve veriler"); if (ne) top.appendChild(ne); }
   const narrow = matchMedia("(max-width:899px)").matches;
   if (view === "feed" && cat === "all" && !q && !narrow){ const qs = quickStrip(); if (qs) top.appendChild(qs); }
@@ -1679,6 +1692,7 @@ function row(story, inTopic){
   const sl = sinceLine(story); if (sl) r.appendChild(sl);
   const links = el("div","rlinks");
   appendComparison(links, story);
+  if (story.inv) links.appendChild(el("span","rl inv-chip", "💰 " + story.inv.amt + (story.inv.tur ? " · " + story.inv.tur : "")));
   const ck = checkChip(story); if (ck) links.appendChild(ck);
   const th = titleHistory(i); if (th) links.appendChild(th);
   (story.primary || []).slice(0, 1).forEach(pm => { const a = el("a","rl prim","📄 " + pm.t); a.href = pm.url; a.target = "_blank"; a.rel = "noopener"; a.onclick = () => track("birincil-kaynak"); links.appendChild(a); });
@@ -3838,6 +3852,29 @@ function renderDetail(){
   const vids = (data.youtube?.items || []).filter(v => (story.yt || []).includes(v.id) && !ytOff.has(v.ch));
   if (vids.length){ const sec = el("section","d-sec"); sec.appendChild(el("h3", null, "YouTube’da")); const g = el("div","yt-rail"); vids.forEach(v => { const c = el("button","yt-mini"); c.type = "button"; const thb = el("span","th"); thb.appendChild(img(ytThumb(v.id))); c.append(thb, el("b", null, v.title), el("small", null, ytChan(v.ch).name)); c.onclick = () => openVideo(v, vids, "detay"); g.appendChild(c); }); sec.appendChild(g); top.appendChild(sec); }
   renderAside();
+}
+
+
+// ---- Girişim: son yatırımlar tablosu ----
+function invModule(){
+  const log = (data.invLog || []).filter(x => !off.has(x.s)); if (!log.length) return null;
+  const wk = log.filter(x => Date.now() - new Date(x.d) < 7 * 864e5), mo = log;
+  const fmtUsd = v => v >= 1000 ? (v / 1000).toLocaleString("tr-TR", {maximumFractionDigits: 1}) + " milyar $" : v.toLocaleString("tr-TR", {maximumFractionDigits: v < 10 ? 1 : 0}) + " milyon $";
+  const m = el("section","mod inv"); m.style.marginTop = "12px";
+  const h = el("div","mod-h"); h.appendChild(el("h3", null, "Son yatırımlar")); m.appendChild(h);
+  const sum = el("p","inv-sum"); sum.append("Son 7 günde ", el("b", null, wk.length + " yatırım"), ", toplam yaklaşık ", el("b", null, fmtUsd(wk.reduce((a, x) => a + x.usd, 0))));
+  if (mo.length > wk.length) sum.append(" · son 30 günde " + mo.length + " yatırım, yaklaşık " + fmtUsd(mo.reduce((a, x) => a + x.usd, 0)));
+  m.appendChild(sum);
+  const ul = el("ul","inv-list");
+  log.slice(0, 12).forEach(x => {
+    const li = el("li"), top = el("div","inv-top");
+    top.append(el("span","inv-amt", x.amt)); if (x.tur) top.appendChild(el("span","inv-tur", x.tur));
+    top.appendChild(el("span","inv-d", src(x.s).name + " · " + ago(x.d)));
+    li.append(top, link(x.t, x.u)); ul.appendChild(li);
+  });
+  m.appendChild(ul);
+  m.appendChild(el("p","hint","Tutar ve tur bilgisi haber başlıklarından otomatik çıkarılır; dolar dışı tutarlar yaklaşık kurla çevrilir. Yatırımın kendisi değil, haberin yayın tarihi gösterilir."));
+  return m;
 }
 
 // ---- Konu sayfaları ----

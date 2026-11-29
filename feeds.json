@@ -269,11 +269,29 @@
       "lean": "hukumet",
       "leanNote": "MOM Türkiye: AKP’ye yakın İhlas Grubu",
       "leanUrl": "https://bianet.org/haber/turkiye-de-medyayi-kimler-kontrol-ediyor-208089"
+    },
+    "webrazzi": {
+      "name": "Webrazzi",
+      "mono": "WZ",
+      "color": "#E4002B"
+    },
+    "egirisim": {
+      "name": "Egirisim",
+      "mono": "eG",
+      "color": "#0F766E"
     }
   },
   "feeds": [
-    {"source":"haberturk","category":"magazin","url":"https://www.haberturk.com/rss/kategori/magazin.xml"},
-    {"source":"sabah","category":"magazin","url":"https://www.sabah.com.tr/rss/magazin.xml"},
+    {
+      "source": "haberturk",
+      "category": "magazin",
+      "url": "https://www.haberturk.com/rss/kategori/magazin.xml"
+    },
+    {
+      "source": "sabah",
+      "category": "magazin",
+      "url": "https://www.sabah.com.tr/rss/magazin.xml"
+    },
     {
       "source": "trt",
       "category": "saglik",
@@ -488,6 +506,21 @@
       "source": "dunya",
       "category": "ekonomi",
       "url": "https://www.dunya.com/rss"
+    },
+    {
+      "source": "webrazzi",
+      "category": "girisim",
+      "url": "https://webrazzi.com/kategori/yatirim/feed/"
+    },
+    {
+      "source": "webrazzi",
+      "category": "teknoloji",
+      "url": "https://webrazzi.com/feed/"
+    },
+    {
+      "source": "egirisim",
+      "category": "girisim",
+      "url": "https://egirisim.com/feed/"
     }
   ],
   "leanInfo": {

@@ -54,6 +54,8 @@ function guessCategory(item, fallback) {
   const title = (item.title || "").toLocaleLowerCase("tr");
   if (/sağlık kontrol/.test(title) && /transfer|forvet|futbolcu|basketbolcu|kaleci|oyuncu|imza|kulüb/.test(title)) return "spor";
   if (fallback === "saglik") return fallback;
+  // Girişim ve yatırım haberleri (yapay zekâ girişimlerinin yatırım haberleri de burada)
+  if (fallback === "girisim" || INVEST.test(item.title || "")) return "girisim";
   if (AI.test(item.title || "") || /yapay\s*zek[aâ]/i.test((item.contentSnippet || "").split(/[.!?…]\s/)[0])) return "yapayzeka";
   if (fallback !== "gundem") return fallback;
   let path = "";
@@ -67,6 +69,17 @@ function guessCategory(item, fallback) {
   return fallback;
 }
 const SPORTY = /(spor\b|\bkulüb|Galatasaray|Fenerbahçe|Beşiktaş|Trabzonspor|Gençlerbirliği|Başakşehir|\bmaç|transfer|teknik direktör|federasyon|\bTFF\b|\blig\b)/i;
+const INVEST = /(yatırım aldı|yatırım turu|yatırım turunu|tohum yatırım|ön tohum|\bseri [A-E]\b|değerleme üzerinden|girişim sermayesi|melek yatırım|\bfonunun ilk kapanış|fon(u)? (kurdu|topladı)|exit gerçekleştir|girişimi .*satın al|startup|girişim(i|ler)? .*(milyon|milyar) (dolar|euro|TL))/i;
+// Başlıktan yatırım tutarı ve tur bilgisi
+function parseInvest(t, usdTry) {
+  // Değerleme tutarını değil, yatırım/fon tutarını al
+  const all = [...t.matchAll(/(\d+(?:[.,]\d+)?)\s*(milyon|milyar)\s*(dolar|euro|avro|TL|lira|sterlin)\w*/gi)];
+  const m = all.find(x => !/^\s*değerleme/i.test(t.slice(x.index + x[0].length, x.index + x[0].length + 14)) && !/değerleme\w*\s*$/i.test(t.slice(Math.max(0, x.index - 16), x.index))) || null; if (!m) return null;
+  const n = parseFloat(m[1].replace(".", "").replace(",", ".")) * (/milyar/i.test(m[2]) ? 1000 : 1);
+  const cur = m[3].toLowerCase(), rate = /euro|avro/.test(cur) ? 1.08 : /sterlin/.test(cur) ? 1.27 : /tl|lira/.test(cur) ? 1 / (usdTry || 40) : 1;
+  const tur = (t.match(/\b(ön tohum|tohum|pre-seed|seed|seri [A-E]|halka arz)\b/i) || [])[1] || (/fon/i.test(t) && /kapanış|topladı/i.test(t) ? "Fon" : /satın al/i.test(t) ? "Satın alma" : null);
+  return { amt: m[1] + " " + m[2].toLowerCase() + " " + (/avro/.test(cur) ? "euro" : cur === "lira" ? "TL" : m[3]), usd: Math.round(n * rate * 10) / 10, tur: tur ? tur.replace(/^seri/i, "Seri").replace(/^tohum/i, "Tohum").replace(/^ön tohum/i, "Ön tohum") : null };
+}
 const POLITICS = /(\bAK Parti|\bAKP\b|\bCHP\b|\bMHP\b|İYİ Parti|DEM Parti|Yeniden Refah|Yeni Parti|Zafer Partisi|Saadet Partisi|Gelecek Partisi|DEVA Partisi|\bTİP\b|milletvekil|\bTBMM\b|\bMeclis|Genel Başkan|kurultay|erken seçim|seçim anket|\bseçim|kabine|anayasa|kanun teklifi|grup toplantısı|Cumhurbaşkanı Erdoğan|\bErdoğan|Bahçeli|Özgür Özel|İmamoğlu|Mansur Yavaş|Davutoğlu|Babacan|Dervişoğlu|Erbakan|muhalefet|iktidar|partiye geç|rozet tak|belediye başkanı.*(?:parti|istifa|geçti)|fezleke|dokunulmazlık)/i;
 
 function sanitize(xml) {
@@ -262,6 +275,26 @@ const soc = await socialPost({ stories, topics, sources: config.sources, prev: p
 const intl = await collectIntl({ prev: prevJson?.intl, force: process.env.FORCE_INTL === "1" }).catch(e => { console.log("  ✗ dünya havuzu → " + e.message); return prevJson?.intl || { items: [] }; });
 const bul = await weeklyBulletin({ prev: prevJson?.bulletins, archive: prevJson?.archive, detailPages: prevJson?.detailPages, intl, key: process.env.GEMINI_API_KEY, usage: sum.usage, callGeminiRaw, articleText, force: process.env.FORCE_BULLETIN === "1" });
 const stat = await buildStatic({ stories, topics, sources: config.sources, prev: prevJson, rg, bulletins: bul.list }).catch(e => { console.log("  ✗ sabit sayfalar → " + e.message); return { topicPages: prevJson?.topicPages || {}, archive: prevJson?.archive || [], rgArchive: prevJson?.rgArchive || [], detailPages: prevJson?.detailPages || {}, count: 0 }; });
+// Girişim yatırımları günlüğü (son 30 gün): başlıktan tutar ve tur
+const usdTry = markets?.items?.find(m => /dolar/i.test(m.label))?.value;
+const invLog = (prevJson?.invLog || []).filter(x => Date.now() - new Date(x.d) < 30 * 864e5);
+{ const have = new Set(invLog.map(x => x.u));
+  for (const st of stories) { if (st.category !== "girisim") continue; const i = st.items[0]; const inv = parseInvest(i.title, usdTry); if (!inv) continue; st.inv = inv; if (!have.has(i.url) && !/yatırım alacak|planlıyor|iddia/i.test(i.title)) { invLog.push({ t: i.title, u: i.url, s: i.source, d: i.date, ...inv }); have.add(i.url); } } }
+// Girişim akışlarının 48 saatten eski haberleri akışa girmez; yatırım günlüğü için ayrıca 30 güne kadar taranır
+{ const have = new Set(invLog.map(x => x.u));
+  for (const f of config.feeds.filter(f => f.category === "girisim")) {
+    try { const feed = await parser.parseURL(f.url);
+      for (const it of feed.items || []) { const d = it.isoDate || it.pubDate; if (!d || Date.now() - new Date(d) > 30 * 864e5 || have.has(it.link)) continue;
+        const t = (it.title || "").trim(); if (!INVEST.test(t) || /yatırım alacak|planlıyor|iddia/i.test(t)) continue; const inv = parseInvest(t, usdTry); if (!inv) continue;
+        invLog.push({ t, u: it.link, s: f.source, d: new Date(d).toISOString(), ...inv }); have.add(it.link); } } catch {}
+  } }
+invLog.sort((a, b) => a.d.localeCompare(b.d));
+// Aynı yatırımı iki yayın verdiyse bir kez say: aynı tutar, 3 gün içinde ve ortak bir özel ad
+{ const caps = t => new Set((t.match(/[A-ZÇĞİÖŞÜ][\wçğıöşü]{2,}/g) || []).filter(w => !/^(Yapay|Yatırım|Ventures|Capital|Partners|Teknoloji|Türk|Girişim)/.test(w)));
+  for (let i = invLog.length - 1; i >= 0; i--) { const a = invLog[i], ca = caps(a.t);
+    const j = invLog.findIndex((b, k) => k < i && b.amt === a.amt && Math.abs(new Date(b.d) - new Date(a.d)) < 3 * 864e5 && [...caps(b.t)].some(w => ca.has(w)));
+    if (j >= 0) { invLog[j].alt = invLog[j].alt || []; if (a.s !== invLog[j].s) invLog[j].alt.push({ s: a.s, u: a.u }); invLog.splice(i, 1); } } }
+invLog.sort((a, b) => b.d.localeCompare(a.d));
 // Okuyucuya giden veri: yalnızca sitenin kullandığı alanlar; özet kısaltılır (Özü varsa RSS özeti gönderilmez)
 await writeBulletins({ list: bul.list, sources: config.sources }).catch(e => console.log("  ✗ bülten sayfaları → " + e.message));
 // Yeni sayı çıktıysa bildirim abonelerine haber ver
@@ -271,14 +304,14 @@ const updatedAt = new Date().toISOString();
 const client = { version: 4, leanInfo: config.leanInfo || null, updatedAt, sources: config.sources, markets, topics, xtrends, quakes,
   notify: cfg.ntfyTopic ? { topic: cfg.ntfyTopic, minSources: cfg.minSources, minQuake: cfg.minQuake, reportTopic: cfg.reportTopic || null } : null,
   game, youtube, sports, gtrends, wtop, rg: rg ? { ...rg, items: rg.items } : null, takvim, checkCands,
-  bulten: bul.list[0] ? { n: bul.list[0].n, date: bul.list[0].date, satir: bul.list[0].satir } : null, stories: slim, errors };
+  bulten: bul.list[0] ? { n: bul.list[0].n, date: bul.list[0].date, satir: bul.list[0].satir } : null, invLog: invLog.slice(0, 80), stories: slim, errors };
 await writeFile(new URL("../public/news.json", import.meta.url), JSON.stringify(client));
 // İlk ekran: en yeni 40 hikâye ve temel alanlar (tam veri arkadan gelir)
 const headStories = slim.slice(0, 40);
 await writeFile(new URL("../public/head.json", import.meta.url), JSON.stringify({ version: 4, partial: true, leanInfo: client.leanInfo, updatedAt, sources: config.sources, markets, topics: topics.map(t => ({ ...t, storyIds: t.storyIds.filter(id => headStories.some(s => s.id === id)) })), xtrends, quakes, stories: headStories }));
 // Sunucunun bir sonraki tur için hatırladıkları (okuyucu bu dosyayı indirmez)
 await writeFile(new URL("../public/state.json", import.meta.url),
-  JSON.stringify({ updatedAt, notified: note.state, gists: sum.gists, gistUsage: sum.usage, topicSums, game, wtop, rg, topicPages: stat.topicPages, archive: stat.archive, rgArchive: stat.rgArchive, detailPages: stat.detailPages, social: soc.state, farkCache, neutralCache, originCache, titles, hlCache, bulletins: { list: bul.list }, intl }));
+  JSON.stringify({ updatedAt, notified: note.state, gists: sum.gists, gistUsage: sum.usage, topicSums, game, wtop, rg, topicPages: stat.topicPages, archive: stat.archive, rgArchive: stat.rgArchive, detailPages: stat.detailPages, social: soc.state, farkCache, neutralCache, originCache, titles, hlCache, bulletins: { list: bul.list }, intl, invLog }));
 
 const multi = stories.filter(s => s.items.length > 1).length;
 console.log(`${items.length} haber, ${stories.length} hikâye (${multi} tanesi birden çok kaynaktan), piyasa: ${markets.source || "yok"}, ${topics.length} gündem konusu, X gündeminde ${xtrends.items.length} başlık; ${errors.length} akış hata verdi.`);

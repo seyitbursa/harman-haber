@@ -902,7 +902,7 @@ body.in-game footer{display:none}
 
 /* Nonogram (10×10 resimli) */
 .ng2 .ng-help{margin:0 0 8px} .ng2 .ng-help summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--accent)}
-.ng2-board{--cs:min(9vw,34px);display:grid;grid-template-columns:auto repeat(10,var(--cs));grid-template-rows:auto repeat(10,var(--cs));width:max-content;max-width:100%;margin:6px auto 0;user-select:none;-webkit-user-select:none;touch-action:none}
+.ng2-board{--cs:min(9vw,34px);--n:10;display:grid;grid-template-columns:auto repeat(var(--n),var(--cs));grid-template-rows:auto repeat(var(--n),var(--cs));width:max-content;max-width:100%;margin:6px auto 0;user-select:none;-webkit-user-select:none;touch-action:none}
 .ng2-corner{border-right:2px solid var(--ink);border-bottom:2px solid var(--ink)}
 .ng2-cc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1px;padding:2px 0 4px;font-size:clamp(11px,3vw,14px);font-weight:800;color:var(--ink);border-bottom:2px solid var(--ink);line-height:1.05;font-variant-numeric:tabular-nums}
 .ng2-cc:nth-child(odd){background:color-mix(in srgb,var(--accent) 5%,transparent)}
@@ -928,7 +928,7 @@ body.in-game footer{display:none}
 .ng2-emo{font-size:46px;line-height:1}
 .ng2-reveal small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:600}
 .ng2-reveal b{display:block;font-family:var(--head);font-weight:800;font-size:26px;line-height:1.1}
-.ng2-board.solved{grid-template-columns:0 repeat(10,var(--cs));grid-template-rows:0 repeat(10,var(--cs))}
+.ng2-board.solved{grid-template-columns:0 repeat(var(--n),var(--cs));grid-template-rows:0 repeat(var(--n),var(--cs))}
 .ng2-board.solved .ng2-cc,.ng2-board.solved .ng2-rc,.ng2-board.solved .ng2-corner{visibility:hidden;overflow:hidden;padding:0;border:0}
 .ng2-board.solved .ng2-c{border-color:transparent;background:transparent;cursor:default}
 .ng2-board.solved .ng2-c[data-v="1"]{background:var(--pic);box-shadow:0 0 0 1px var(--pic)}
@@ -944,6 +944,51 @@ body.in-game footer{display:none}
 .inv-d{font-size:12.5px;color:var(--ink-3)}
 .inv-list a{font-weight:600;text-decoration:none;color:var(--ink)} .inv-list a:hover{color:var(--accent)}
 .rl.inv-chip{color:#047857}
+
+/* Rakamlarla Türkiye */
+.gx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+@media (min-width:700px){.gx-grid{grid-template-columns:repeat(4,1fr)}}
+.gx-card{background:var(--paper);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.gx-card small{font-size:12.5px;color:var(--ink-3);font-weight:600}
+.gx-card b{font-family:var(--head);font-size:24px;font-weight:800;line-height:1.15}
+.gx-ch{font-size:12px;color:var(--ink-3)} .gx-ch.bad{color:#B91C1C} .gx-ch.good{color:#047857}
+.gx-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.gx-card.big{background:var(--surface);box-shadow:0 1px 0 var(--line);border-radius:16px;padding:14px 16px}
+.gx-card.big b{font-size:40px;color:var(--accent)}
+.gx-card.big p{margin:6px 0 0;font-size:14px;color:var(--ink-2)}
+.gx-src{font-size:12.5px !important;color:var(--ink-3) !important}
+.gx-src .rl{display:inline-block;margin-left:4px;text-decoration:none}
+.gx-mk{list-style:none;margin:6px 0 0;padding:0}
+.gx-mk li{display:grid;grid-template-columns:1fr auto 70px;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.gx-mk li:first-child{border-top:0}
+.gx-mk .c{text-align:right;font-size:13px} .gx-mk .c.up{color:#047857} .gx-mk .c.down{color:#B91C1C}
+/* Sözlük */
+.term{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline dotted color-mix(in srgb,var(--accent) 70%,transparent);text-underline-offset:3px;cursor:help;position:relative;z-index:2}
+.term-def{font-size:17px;line-height:1.5}
+/* Meteorolojik uyarı */
+.wx-alert{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.wx{border-radius:12px;padding:10px 12px;border:1px solid}
+.wx summary{cursor:pointer;font-size:14.5px}
+.wx p{margin:6px 0 4px;font-size:14px} .wx small{color:var(--ink-3);font-size:12px}
+.wx.yellow{background:color-mix(in srgb,#FACC15 16%,var(--surface));border-color:color-mix(in srgb,#EAB308 45%,transparent)}
+.wx.orange{background:color-mix(in srgb,#F97316 16%,var(--surface));border-color:color-mix(in srgb,#F97316 50%,transparent)}
+.wx.red{background:color-mix(in srgb,#EF4444 16%,var(--surface));border-color:color-mix(in srgb,#EF4444 55%,transparent)}
+.wx-badge{margin-left:auto;border:0;background:color-mix(in srgb,#F97316 16%,var(--surface));color:#C2410C;font-weight:700;font-size:12px;border-radius:999px;padding:3px 9px;cursor:pointer}
+/* Yerel basın */
+.loc-list{list-style:none;margin:6px 0 0;padding:0}
+.loc-list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.loc-list li:first-child{border-top:0}
+.loc-list small{display:block;font-size:12px;color:var(--ink-3)}
+.loc-list a{font-weight:600;text-decoration:none;color:var(--ink)}
+/* Sıralama */
+.ldr-join{display:flex;gap:8px;margin-top:8px} .ldr-join input{flex:1;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--paper);color:var(--ink);font-size:15px}
+.ldr-list{list-style:none;margin:6px 0 0;padding:0}
+.ldr-list li{display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;padding:7px 4px;border-top:1px solid var(--line);font-size:15px}
+.ldr-list li:first-child{border-top:0}
+.ldr-list li.me{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:8px;font-weight:700}
+.ldr-list .r{font-weight:800;color:var(--ink-3);text-align:center} .ldr-list .p{font-size:13.5px;color:var(--ink-2)}
+.ldr-me{font-weight:700;margin:8px 0 0} .ldr-ft{font-size:12.5px;color:var(--ink-3);margin:10px 0 0}
+.linkish{border:0;background:none;color:var(--accent);padding:0;font:inherit;cursor:pointer;text-decoration:underline}
 footer{color:var(--ink-3);font-size:12.5px;padding:24px 0 0}
 footer p{margin:0 0 6px;max-width:70ch}
 footer button{border:0;background:none;color:var(--accent);font-weight:600;padding:0;cursor:pointer;font-size:12.5px}
@@ -1212,7 +1257,7 @@ function lede(i, cls){
   if (i.gist){
     const p = el("p", (cls ? cls + " " : "") + "gist");
     p.title = "Haber metninden yapay zekâyla çıkarılan özet; hata içerebilir.";
-    p.append(el("b", null, "Özü:"), document.createTextNode(i.gist));
+    p.append(el("b", null, "Özü:"), glossify(" " + i.gist.trim(), 1));
     return p;
   }
   return i.summary ? el("p", cls || null, i.summary) : null;
@@ -1299,6 +1344,7 @@ let cityFormOpen = false;
 function weatherModule(){
   const m = el("section","mod");
   const h = el("div","mod-h"); h.appendChild(el("h3", null, "Hava durumu")); m.appendChild(h);
+  if (view !== "yerel"){ const cw = cityWarnings(); if (cw.length){ const b = el("button","wx-badge", "⚠️ " + cw.length + " meteorolojik uyarı"); b.type = "button"; b.onclick = () => { location.hash = "yerel"; }; h.appendChild(b); } }
   if (!city && view !== "yerel" && !cityFormOpen){
     m.appendChild(el("p","hint","Şehrini seçersen hava durumu, namaz vakitleri ve şehrinle ilgili haberler burada görünür."));
     const b = el("button","btn ghost","Şehrini seç"); b.type = "button"; b.onclick = () => { cityFormOpen = true; render(); };
@@ -1442,6 +1488,7 @@ function route(){
   else if (h.startsWith("h-")){ view = "haber"; detailKey = h.slice(2); }
   else if (h.startsWith("k-")){ view = "feed"; cat = "all"; if (fullLoaded) setTimeout(() => openCompareFromHash(h), 0); else pendingCompare = h; }
   else if (h === "kesfet") view = "kesfet";
+  else if (h === "rakamlar") view = "rakamlar";
   else if (h === "istatistik") view = "istatistik";
   else { view = "feed"; cat = (CATS.some(c => c.id === h) || SPECIAL.some(c => c.id === h)) ? h : "all"; }
   shown = PAGE; activeTopic = null;
@@ -1481,6 +1528,7 @@ function render(){
     renderGames(); if (view.startsWith("oyun-")) trackGameEnd(view.slice(5)); return;
   }
   if (view === "kesfet"){ renderKesfet(); return; }
+  if (view === "rakamlar"){ renderRakamlar(); return; }
   if (view === "haber"){ renderDetail(); window.scrollTo({top:0}); return; }
   if (view === "istatistik"){ renderStats(); return; }
   if (view === "feed" && cat === "xgundem"){ $("#top").textContent = ""; renderNetTab(); return; }
@@ -1499,6 +1547,7 @@ function render(){
   if (view === "feed" && !q){ const al = quakeAlert(); if (al) top.appendChild(al); }
   if (view === "feed" && cat === "spor" && !q){ const spm = sportsModule(); if (spm) top.appendChild(spm); }
   if (view === "feed" && cat === "girisim" && !q){ const im = invModule(); if (im) top.appendChild(im); }
+  if (view === "feed" && cat === "ekonomi" && !q){ const rs = rakamStrip(); if (rs) top.appendChild(rs); }
   if (view === "feed" && cat === "ekonomi" && !q){ const ne = nextSection(nextEvents(), "Yaklaşan kararlar ve veriler"); if (ne) top.appendChild(ne); }
   const narrow = matchMedia("(max-width:899px)").matches;
   if (view === "feed" && cat === "all" && !q && !narrow){ const qs = quickStrip(); if (qs) top.appendChild(qs); }
@@ -1529,9 +1578,11 @@ function render(){
   if (front && cat === "saglik"){ const videos = ytFeedModule(true); if (videos) top.appendChild(videos); }
   if (view === "yerel"){
     const al = quakeAlert(); if (al) top.appendChild(al);
+    const wx = warningBox(); if (wx) top.appendChild(wx);
     const w = weatherModule(); w.style.marginTop = "12px"; top.appendChild(w);
     const pm = prayerModule(); if (pm){ pm.style.marginTop = "12px"; top.appendChild(pm); }
     const qm = quakeModule(); if (qm){ qm.style.marginTop = "12px"; top.appendChild(qm); }
+    const lm = localModule(); if (lm) top.appendChild(lm);
   }
   if (q){
     const bar = el("div","topics");
@@ -1980,6 +2031,7 @@ function renderGames(){
     });
     wrap.appendChild(el("p","soon","Bütün oyunlar her gün Türkiye saatiyle gece yarısı yenilenir. İlerlemen bu cihazda saklanır."));
     top.appendChild(wrap);
+    top.appendChild(leaderModule());
     renderAside(); return;
   }
   if (view === "oyun-manset" || view === "oyun-kaynak"){ renderQuiz(view.slice(5)); renderAside(); return; }
@@ -2829,6 +2881,7 @@ function renderKesfet(){
   g.appendChild(card("🌐", "#0F172A", "İnternet gündemi", "X’te konuşulanlar, Google’da arananlar, Vikipedi’de okunanlar", go2("xgundem")));
   g.appendChild(card("▶", "#DC2626", "YouTube", (ytN ? ytN + " video, " : "") + "haber kanalları ve gazeteciler", go2("youtube")));
   g.appendChild(card("RG", "#B91C1C", "Resmî Gazete", rgN ? "Bugün " + rgN + " düzenleme, sade dille" : "Günün düzenlemeleri, sade dille", go2("resmigazete")));
+  if (data.gostergeler?.length) g.appendChild(card("📊", "#0F766E", "Rakamlarla Türkiye", "Enflasyon, faiz, işsizlik, asgari ücret: son resmî değerler", go2("rakamlar")));
   if (data.bulten) g.appendChild(card("📬", "#C2410C", "Harman Haftası", "Pazar bülteni · Sayı " + data.bulten.n + ": " + data.bulten.satir.slice(0, 2).join(", "), () => { track("bulten:acildi"); location.href = "/bulten/" + data.bulten.n + "/"; }, true));
   g.appendChild(card("★", "#B7791F", "Kaydettiklerim", Object.keys(savedMap).length + " kayıtlı haber", go2("saved")));
   g.appendChild(card("📅", "#0F766E", "Gündem arşivi", "Son 30 günün gündemi", () => { location.href = "/gundem/"; }));
@@ -2975,33 +3028,38 @@ function renderHarf(){
 // ---- Nonogram: günlük resimli bulmaca (10×10) ----
 // Resimlerin hepsi yalnızca satır/sütun mantığıyla, tahmin gerektirmeden çözülebilecek şekilde denetlendi.
 const NG_PICS = [["Kalp", "❤️", "#E11D48", "...........###..###.##############################.########...######.....####.......##..............", "duygu"], ["Çay bardağı", "🫖", "#B45309", "..######....######.....####......####.......##.......####.....######....######..##########.########.", "mutfak"], ["Ev", "🏠", "#DC2626", "....##.......####.....######...########.##########.########..##.##.##..########..###..###..###..###.", "yapı"], ["Çam ağacı", "🌲", "#15803D", "....##.......####.....######...########...######...########.##########....##........##.......####...", "doğa"], ["Yıldız", "⭐", "#EAB308", "....##........##.......####...##########.########...######....######...###..###..##....##.##......##", "gökyüzü"], ["Hilal", "🌙", "#CA8A04", "...####.....###......###.......##.......###.......###........##........###........###........####...", "gökyüzü"], ["Kedi", "🐱", "#F97316", "#........###......#####....##############..####..##############.##.#######..####.########...######..", "hayvan"], ["Ampul", "💡", "#FACC15", "...####.....######...########..###..###..###..###...######.....####......####.......##.......####...", "eşya"], ["Lale", "🌷", "#DB2777", "..#.##.#....######....######.....####.......##........##....##..##..##.##.##.##...######......##....", "çiçek"], ["Nota", "🎵", "#7C3AED", "...######....######....#....#....#....#....#....#....#....#..###..###.####.####.####.####..##...##..", "müzik"], ["Yelkenli", "⛵", "#2563EB", "....#.........##........###.......####......#####.....#.....##########.########...######............", "deniz"], ["Mantar", "🍄", "#DC2626", "...####....########.##.####.#############.######.###########...####......####.....######............", "doğa"], ["Gülen yüz", "😊", "#F59E0B", "..######...########.##.####.####.####.#######################.######.###......##.########...######..", "duygu"], ["Kar tanesi", "❄️", "#38BDF8", "....##......#.##.#.....####....#.####.#.####################.#.####.#....####.....#.##.#......##....", "kış"], ["Şemsiye", "☂️", "#7C3AED", "....##......######...########.############.####.##....##........##........##......#.##......####....", "hava durumu"], ["Balık", "🐟", "#0EA5E9", "..............####..#..######.##.####.##############.########..######.....####......................", "hayvan"], ["Elma", "🍎", "#DC2626", "....#.........#.##....##.####..#######################################.########...######.....#..#...", "meyve"], ["Anahtar", "🔑", "#CA8A04", ".###......#####.....##.##.....#####......#######.....#######......#.##.......#.#....................", "eşya"], ["Kuş", "🐦", "#0284C7", ".............##.......####.....#.####.....#######...########...######.....####......#..#.....##.##..", "hayvan"], ["Kupa", "🏆", "#EAB308", "###########.######.##.######.#.########...######.....####.......##........##.......####.....######..", "spor"], ["Roket", "🚀", "#DC2626", "....##.......####......####......#..#......####......####.....######...##.##.##.#...##...#...#..#...", "uzay"], ["Kum saati", "⏳", "#D97706", "##########.########...######.....####.......##........##.......#..#.....#....#...########.##########", "zaman"], ["Balon", "🎈", "#E11D48", "..######...########.##############################.########...######......##........#..........#....", "kutlama"]];
+// Hafta sonu (cumartesi, pazar) büyük bulmaca: 15×15
+const NG_PICS15 = [["Satranç atı", "♞", "#7C3AED", "......#...........##.#...........#####..........#####.........#######........########.......#########......#########......#########......###.######.......########.......########......########.......#########..................", "oyun"], ["Uçak", "✈️", "#2563EB", ".....#..............#..............###.............##.............###......##....###......##############.##############.##....###............###............##............###............#..............#........................", "ulaşım"], ["Çapa", "⚓", "#1E3A8A", "......###...........#..#...........#..##..........#..#............##..........########..........##.............##.............##.............##.......###...##...###.###...##...##....###.##.###......#######....................", "deniz"], ["Taç", "👑", "#CA8A04", "......##..........##.##.##.......##.##.##....###.#.##.#.##...#..#.##.#.##....#.#.##.#.#.....#.#.####.#.....#########.......########.......########.......#......#.......########.......########.......########...................", "kraliyet"], ["Kalp", "❤️", "#E11D48", "..###....###....#####..#####..##############.##############.##############.##############..############....##########.....##########......########........######..........####............##.............##......................", "duygu"], ["Maça", "♠️", "#111827", ".....................##............####..........#####..........######........########......##########.....##########....############...############....####..####......##....##..........##.............##......................", "kart oyunu"], ["Sinek", "♣️", "#15803D", ".....####..........######.........######.........######.........######..........####........##########....############..#############..#############...############....###...####.........##.............##......................", "kart oyunu"], ["Kar tanesi", "❄️", "#0EA5E9", "......##.............##............####.......#.#..##..#.#...###..##..###....###.######........####..#........####........##########....###..##..##....#.#..##..#.#.......####............##.............##......................", "kış"], ["Telefon", "☎️", "#0F766E", "...................................####........##########...####.#..#.####.###..#####.###....###..###......###.##.###.....##########.....###.##.###.....##########.....##########................................................", "iletişim"], ["Bayrak", "🚩", "#DC2626", "..##.............#####..........########.......##########.....##########.....##########.....##########.....##########.....##.#######.....#.....####.....#..............#..............#..............#...........................", "işaret"], ["Ay yıldız", "☪️", "#DC2626", "....######........####..........###...........###...........####...........###........#...###......####..###.......###..###.......###..####............###.............###.............####............######....................", "sembol"], ["Çiçek", "🌸", "#DB2777", ".....####..........###.##.........##...#.........#....#.........##..##..........####.......###...#..###....##########......#######...........###............##..............#..............#..............#......................", "doğa"]];
 const NG = { tool: 1, drag: null, hist: [], flash: null, timer: null };
 const ngClue = line => { const r = []; let n = 0; for (const c of line) { if (c === "1") n++; else if (n) { r.push(n); n = 0; } } if (n) r.push(n); return r.length ? r : [0]; };
 function ngPuzzle(date = todayISO(), name = null){
-  // Ardışık günler farklı resim gelsin diye sabit bir karışık sıra kullanılır
+  // Ardışık günler farklı resim gelsin diye sabit bir karışık sıra kullanılır; cumartesi ve pazar 15×15
   const day = Math.floor(Date.parse(date + "T00:00:00Z") / 864e5);
-  const order = NG_PICS.map((_, i) => i).sort((a, b) => ((a * 7919 + 13) % 101) - ((b * 7919 + 13) % 101));
+  const wd = new Date(date + "T12:00:00Z").getUTCDay(), big = (wd === 0 || wd === 6) && date >= "2026-12-05";   // ilk hafta sonu bulmacası 5 Aralık
+  const pool = big ? NG_PICS15 : NG_PICS, N = big ? 15 : 10;
+  const order = pool.map((_, i) => i).sort((a, b) => ((a * 7919 + 13) % 101) - ((b * 7919 + 13) % 101));
   // Başlanmış bir bulmaca, resim listesi değişse bile aynı resimle sürer
-  const [ad, e, c, g, k] = (name && NG_PICS.find(x => x[0] === name)) || NG_PICS[order[day % order.length]];
+  const [ad, e, c, g, k] = (name && pool.find(x => x[0] === name)) || pool[order[(big ? Math.floor(day / 7) * 2 + (wd === 0 ? 1 : 0) : day) % order.length]];
   const sol = g.replace(/#/g, "1").replace(/\./g, "0");
-  const rows = Array.from({length: 10}, (_, y) => sol.slice(y * 10, y * 10 + 10));
-  const cols = Array.from({length: 10}, (_, x) => rows.map(r => r[x]).join(""));
-  return { date, ad, e, c, k, sol, rc: rows.map(ngClue), cc: cols.map(ngClue) };
+  const rows = Array.from({length: N}, (_, y) => sol.slice(y * N, y * N + N));
+  const cols = Array.from({length: N}, (_, x) => rows.map(r => r[x]).join(""));
+  return { date, N, big, ad, e, c, k, sol, rc: rows.map(ngClue), cc: cols.map(ngClue) };
 }
 function nonogramState(date = todayISO()){
   const s = store.get("g-nonogram", null);
-  if (s && s.date === date && s.cells?.length === 100) return s;
-  return { date, cells: "0".repeat(100), done: false, start: null, end: null, checks: 0 };
+  const wd = new Date(date + "T12:00:00Z").getUTCDay(), n = (wd === 0 || wd === 6) && date >= "2026-12-05" ? 225 : 100;
+  if (s && s.date === date && s.cells?.length === n) return s;
+  return { date, cells: "0".repeat(n), done: false, start: null, end: null, checks: 0 };
 }
 function ngLineOk(cells, idxs, clue){ const line = idxs.map(i => cells[i] === "1" ? "1" : "0").join(""); return ngClue(line).join(",") === clue.join(","); }
 function renderNonogram(){
   const st = nonogramState(todayISO());
   // Bu güncellemeden önce başlanmış bugünkü oyun: bitmişse eski resmin adıyla göster, bitmemişse yeni resimle sıfırla
-  if (!st.pic){ if (st.done) st.pic = "Kar tanesi"; else if (/[12]/.test(st.cells)){ st.cells = "0".repeat(100); st.start = null; } }
+  if (!st.pic){ if (st.done) st.pic = "Kar tanesi"; else if (/[12]/.test(st.cells)){ st.cells = "0".repeat(st.cells.length); st.start = null; } }
   const P = ngPuzzle(st.date, st.pic); st.pic = P.ad;
   const wrap = el("section","gm ng2"); $("#top").appendChild(wrap);
   wrap.style.setProperty("--pic", P.c);
-  wrap.appendChild(gHead("Nonogram", dateTR(P.date) + " · 10 × 10 resimli bulmaca"));
+  wrap.appendChild(gHead("Nonogram", dateTR(P.date) + " · " + P.N + " × " + P.N + (P.big ? " hafta sonu büyük bulmacası" : " resimli bulmaca")));
   if (!st.done){
     const help = el("details","ng-help"); help.append(el("summary", null, "Nasıl oynanır?"),
       el("p","hint","Satırların solundaki ve sütunların üstündeki sayılar, o sırada art arda kaç kare boyanacağını sırayla gösterir. “3 1” üç kare, en az bir boşluk, sonra bir kare demektir. Kesin boş olduğunu bildiğin karelere çarpı koy. Parmağını sürükleyerek birden çok kare boyayabilirsin. Bütün sayılar tutunca gizli resim ortaya çıkar."));
@@ -3016,27 +3074,27 @@ function renderNonogram(){
 
   // Tahta: sol üst boş köşe, üstte sütun ipuçları, solda satır ipuçları
   const board = el("div","ng2-board" + (st.done ? " solved" : ""));
-  board.style.setProperty("--pic", P.c);
+  board.style.setProperty("--pic", P.c); board.style.setProperty("--n", P.N);
   const maxRow = Math.max(...P.rc.map(r => r.length)), maxCol = Math.max(...P.cc.map(c => c.length));
   board.style.setProperty("--rowclue", maxRow); board.style.setProperty("--colclue", maxCol);
   board.appendChild(el("div","ng2-corner"));
-  P.cc.forEach((cl, x) => { const d = el("div","ng2-cc" + (x % 5 === 4 && x < 9 ? " br" : "")); d.dataset.x = x; cl.forEach(n => d.appendChild(el("span", null, String(n)))); board.appendChild(d); });
+  P.cc.forEach((cl, x) => { const d = el("div","ng2-cc" + (x % 5 === 4 && x < P.N - 1 ? " br" : "")); d.dataset.x = x; cl.forEach(n => d.appendChild(el("span", null, String(n)))); board.appendChild(d); });
   const cells = [];
-  for (let y = 0; y < 10; y++){
-    const rcEl = el("div","ng2-rc" + (y % 5 === 4 && y < 9 ? " bb" : "")); rcEl.dataset.y = y; P.rc[y].forEach(n => rcEl.appendChild(el("span", null, String(n)))); board.appendChild(rcEl);
-    for (let x = 0; x < 10; x++){
-      const i = y * 10 + x, c = el("div","ng2-c" + (x % 5 === 4 && x < 9 ? " br" : "") + (y % 5 === 4 && y < 9 ? " bb" : ""));
+  for (let y = 0; y < P.N; y++){
+    const rcEl = el("div","ng2-rc" + (y % 5 === 4 && y < P.N - 1 ? " bb" : "")); rcEl.dataset.y = y; P.rc[y].forEach(n => rcEl.appendChild(el("span", null, String(n)))); board.appendChild(rcEl);
+    for (let x = 0; x < P.N; x++){
+      const i = y * P.N + x, c = el("div","ng2-c" + (x % 5 === 4 && x < P.N - 1 ? " br" : "") + (y % 5 === 4 && y < P.N - 1 ? " bb" : ""));
       c.dataset.i = i; c.setAttribute("role","gridcell"); cells.push(c); board.appendChild(c);
     }
   }
   wrap.appendChild(board);
   // Kare boyutu: ekran genişliğinden satır ipuçlarının yerini çıkar, 10’a böl
-  const fit = () => { const avail = wrap.clientWidth; const rcW = Math.max(...[...board.querySelectorAll(".ng2-rc")].map(r => r.scrollWidth)); const cs = Math.max(22, Math.min(38, Math.floor((avail - rcW - 4) / 10))); board.style.setProperty("--cs", cs + "px"); };
+  const fit = () => { const avail = wrap.clientWidth; const rcW = Math.max(...[...board.querySelectorAll(".ng2-rc")].map(r => r.scrollWidth)); const cs = Math.max(P.big ? 17 : 22, Math.min(38, Math.floor((avail - rcW - 4) / P.N))); board.style.setProperty("--cs", cs + "px"); };
   fit(); requestAnimationFrame(fit); window.onresize = () => { if (view === "oyun-nonogram") fit(); };
   const paint = () => {
-    cells.forEach((c, i) => { const v = st.cells[i]; c.dataset.v = v; c.classList.toggle("bad", NG.flash?.has(i) || false); c.setAttribute("aria-label", `${Math.floor(i / 10) + 1}. satır ${i % 10 + 1}. sütun: ${v === "1" ? "boyalı" : v === "2" ? "çarpı" : "boş"}`); });
-    board.querySelectorAll(".ng2-rc").forEach(r => { const y = +r.dataset.y; r.classList.toggle("ok", ngLineOk(st.cells, [...Array(10)].map((_, x) => y * 10 + x), P.rc[y])); });
-    board.querySelectorAll(".ng2-cc").forEach(r => { const x = +r.dataset.x; r.classList.toggle("ok", ngLineOk(st.cells, [...Array(10)].map((_, y) => y * 10 + x), P.cc[x])); });
+    cells.forEach((c, i) => { const v = st.cells[i]; c.dataset.v = v; c.classList.toggle("bad", NG.flash?.has(i) || false); c.setAttribute("aria-label", `${Math.floor(i / P.N) + 1}. satır ${i % P.N + 1}. sütun: ${v === "1" ? "boyalı" : v === "2" ? "çarpı" : "boş"}`); });
+    board.querySelectorAll(".ng2-rc").forEach(r => { const y = +r.dataset.y; r.classList.toggle("ok", ngLineOk(st.cells, [...Array(P.N)].map((_, x) => y * P.N + x), P.rc[y])); });
+    board.querySelectorAll(".ng2-cc").forEach(r => { const x = +r.dataset.x; r.classList.toggle("ok", ngLineOk(st.cells, [...Array(P.N)].map((_, y) => y * P.N + x), P.cc[x])); });
   };
   paint();
   const save = () => {
@@ -3060,12 +3118,12 @@ function renderNonogram(){
     board.addEventListener("pointermove", ev => {
       if (!NG.drag) return;
       const i = cellAt(ev.clientX, ev.clientY); if (i === null || i === NG.drag.i0 && !NG.drag.axis) return;
-      const y0 = Math.floor(NG.drag.i0 / 10), x0 = NG.drag.i0 % 10, y = Math.floor(i / 10), x = i % 10;
+      const y0 = Math.floor(NG.drag.i0 / P.N), x0 = NG.drag.i0 % P.N, y = Math.floor(i / P.N), x = i % P.N;
       if (!NG.drag.axis) NG.drag.axis = y === y0 ? "y" : x === x0 ? "x" : (Math.abs(x - x0) >= Math.abs(y - y0) ? "y" : "x");
       const tx = NG.drag.axis === "y" ? x : x0, ty = NG.drag.axis === "y" ? y0 : y;
       // Başlangıçtan bulunulan kareye kadar, yalnızca ilk karenin eski durumundaki kareleri değiştir
       const a = NG.drag.axis === "y" ? Math.min(x0, tx) : Math.min(y0, ty), b = NG.drag.axis === "y" ? Math.max(x0, tx) : Math.max(y0, ty);
-      for (let k = a; k <= b; k++){ const j = NG.drag.axis === "y" ? y0 * 10 + k : k * 10 + x0; if (st.cells[j] === NG.drag.from || st.cells[j] === NG.drag.want) setCell(j, NG.drag.want); }
+      for (let k = a; k <= b; k++){ const j = NG.drag.axis === "y" ? y0 * P.N + k : k * P.N + x0; if (st.cells[j] === NG.drag.from || st.cells[j] === NG.drag.want) setCell(j, NG.drag.want); }
       paint();
     });
     const end = () => { if (!NG.drag) return; NG.drag = null; save(); };
@@ -3078,8 +3136,8 @@ function renderNonogram(){
     const acts = el("div","pk-acts");
     const undo = el("button","btn ghost","↶ Geri al"); undo.type = "button"; undo.onclick = () => { if (!NG.hist.length) return toast("Geri alınacak hamle yok"); st.cells = NG.hist.pop(); NG.flash = null; store.set("g-nonogram", st); paint(); };
     const chk = el("button","btn ghost","Kontrol et"); chk.type = "button";
-    chk.onclick = () => { const bad = new Set(); for (let i = 0; i < 100; i++) if ((st.cells[i] === "1" && P.sol[i] === "0") || (st.cells[i] === "2" && P.sol[i] === "1")) bad.add(i); st.checks = (st.checks || 0) + 1; store.set("g-nonogram", st); if (!bad.size) return toast("Şimdiye kadar hata yok"); NG.flash = bad; paint(); toast(bad.size + " hatalı kare"); setTimeout(() => { NG.flash = null; paint(); }, 2500); };
-    const clr = el("button","btn ghost","Temizle"); clr.type = "button"; clr.onclick = () => { if (!confirm("Tahta temizlensin mi?")) return; NG.hist.push(st.cells); st.cells = "0".repeat(100); NG.flash = null; store.set("g-nonogram", st); paint(); };
+    chk.onclick = () => { const bad = new Set(); for (let i = 0; i < P.N * P.N; i++) if ((st.cells[i] === "1" && P.sol[i] === "0") || (st.cells[i] === "2" && P.sol[i] === "1")) bad.add(i); st.checks = (st.checks || 0) + 1; store.set("g-nonogram", st); if (!bad.size) return toast("Şimdiye kadar hata yok"); NG.flash = bad; paint(); toast(bad.size + " hatalı kare"); setTimeout(() => { NG.flash = null; paint(); }, 2500); };
+    const clr = el("button","btn ghost","Temizle"); clr.type = "button"; clr.onclick = () => { if (!confirm("Tahta temizlensin mi?")) return; NG.hist.push(st.cells); st.cells = "0".repeat(P.N * P.N); NG.flash = null; store.set("g-nonogram", st); paint(); };
     acts.append(undo, chk, clr); wrap.appendChild(acts);
   } else {
     const sec = Math.floor((st.end - st.start) / 1000), t = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
@@ -3268,6 +3326,7 @@ function trackView(){
 // Oyun bitişlerini (günde bir kez) say
 function trackGameEnd(id){
   if (!gDone(id)) return;
+  submitScore(id);
   track("oyun:" + id + ":bitti", true);
   if (id === "kelime"){ const st = khLoad(); if (st?.done){ track("oyun:kelime:" + (st.won ? "kazandi" : "kaybetti"), true); if (st.won) track("oyun:kelime:deneme" + st.guesses.length, true); } }
   if (id === "baglanti"){ const st = nyState("baglanti"); if (st.done) track("oyun:baglanti:" + (st.won ? "kazandi" : "kaybetti"), true); }
@@ -3823,9 +3882,9 @@ function renderDetail(){
   if (uniqSrc(st).length >= 2) body.appendChild(weightLabel(st));
   body.appendChild(el("h1", null, headline(st)));
   const tl = timeLine(st); const meta = el("p","d-meta"); meta.append(src(i.source).name + " · ", tl ? tl.textContent : ago(i.date)); body.appendChild(meta);
-  if (i.gist){ const q = el("p","d-ozu"); q.append(el("b", null, "Özü: "), i.gist); body.appendChild(q); }
+  if (i.gist){ const q = el("p","d-ozu"); q.append(el("b", null, "Özü: "), glossify(i.gist, 3)); body.appendChild(q); }
   else if (i.summary) body.appendChild(el("p","d-ozu", i.summary));
-  if (st.hl?.length){ const h = el("div","d-hl"); h.appendChild(el("h3", null, "Öne çıkanlar")); const ul = el("ul"); st.hl.forEach(x => ul.appendChild(el("li", null, x))); h.appendChild(ul); h.appendChild(el("p","hint","Haber metninden yapay zekâyla çıkarılmıştır; ayrıntılar ve bağlam için haberin tamamını oku.")); body.appendChild(h); }
+  if (st.hl?.length){ const h = el("div","d-hl"); h.appendChild(el("h3", null, "Öne çıkanlar")); const ul = el("ul"); st.hl.forEach(x => { const li = el("li"); li.appendChild(glossify(x, 1)); ul.appendChild(li); }); h.appendChild(ul); h.appendChild(el("p","hint","Haber metninden yapay zekâyla çıkarılmıştır; ayrıntılar ve bağlam için haberin tamamını oku.")); body.appendChild(h); }
   const sl = sinceLine(st); if (sl) body.appendChild(sl);
   // Kaynağa git
   const cta = el("a","btn d-cta", "Haberin tamamını " + locative(src(i.source).name) + " oku ↗"); cta.href = i.url; cta.target = "_blank"; cta.rel = "noopener"; cta.onclick = () => trackArticle(i.url);
@@ -3890,6 +3949,153 @@ function invModule(){
   m.appendChild(ul);
   m.appendChild(el("p","hint","Tutar ve tur bilgisi haber başlıklarından otomatik çıkarılır; dolar dışı tutarlar yaklaşık kurla çevrilir. Yatırımın kendisi değil, haberin yayın tarihi gösterilir."));
   return m;
+}
+
+
+// ---- Rakamlarla Türkiye (#rakamlar) ----
+const fmtG = (v, b) => b === "TL" ? v.toLocaleString("tr-TR", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " TL" : "%" + v.toLocaleString("tr-TR", {maximumFractionDigits: 2});
+function gostergeCard(g, big){
+  const d = el("div","gx-card" + (big ? " big" : ""));
+  const diff = g.deger - g.onceki, up = diff > 0;
+  d.appendChild(el("small", null, g.ad));
+  d.appendChild(el("b", null, fmtG(g.deger, g.birim)));
+  const ch = g.birim === "TL" ? "%" + ((diff / g.onceki) * 100).toLocaleString("tr-TR", {maximumFractionDigits: 1}) + " artış" : (up ? "▲ " : diff < 0 ? "▼ " : "") + Math.abs(diff).toLocaleString("tr-TR", {maximumFractionDigits: 2}) + " puan";
+  d.appendChild(el("span","gx-ch " + (diff === 0 ? "" : (g.id === "issizlik" || g.id === "enflasyon" ? (up ? "bad" : "good") : "")), ch + " · " + g.donem));
+  if (big){
+    d.appendChild(el("p", null, "Önceki: " + fmtG(g.onceki, g.birim) + " (" + g.oncekiDonem + ")" + (g.ek ? " · " + g.ek : "")));
+    const nx = (data.takvim || []).find(e => e.id === g.sonraki);
+    const m = el("p","gx-src"); const a = el("a", null, g.kaynak); a.href = g.url; a.target = "_blank"; a.rel = "noopener";
+    m.append("Kaynak: ", a, " · son kontrol " + new Date(g.kontrol + "T12:00:00").toLocaleDateString("tr-TR", {day:"numeric", month:"short"}));
+    if (nx){ m.append(" · sıradaki açıklama: " + new Date(nx.tarih + "T12:00:00+03:00").toLocaleDateString("tr-TR", {day:"numeric", month:"long"}) + (nx.saat ? " " + nx.saat.replace(":", ".") : "") + " "); const ic = el("a","rl","📅 Takvime ekle"); ic.href = icsHref(nx); ic.download = nx.id + ".ics"; m.appendChild(ic); }
+    d.appendChild(m);
+  }
+  return d;
+}
+function rakamStrip(){
+  const gs = data.gostergeler || []; if (!gs.length) return null;
+  const sec = el("section","mod"); sec.style.marginTop = "12px";
+  const h = el("div","mod-h"); h.appendChild(el("h3", null, "Rakamlarla Türkiye")); const all = el("button","xt-more","Tümü"); all.type = "button"; all.style.margin = "0"; all.onclick = () => { location.hash = "rakamlar"; }; h.appendChild(all); sec.appendChild(h);
+  const g = el("div","gx-grid"); gs.forEach(x => g.appendChild(gostergeCard(x))); sec.appendChild(g);
+  return sec;
+}
+function renderRakamlar(){
+  const top = $("#top"), feed = $("#feed"); top.textContent = ""; feed.textContent = ""; feed.classList.remove("skel"); $("#feedHead").hidden = true;
+  const intro = el("div","blind-intro"); intro.appendChild(backToKesfet()); intro.appendChild(el("h2", null, "Rakamlarla Türkiye"));
+  intro.appendChild(el("p", null, "Enflasyon, politika faizi, işsizlik ve asgari ücretin resmî kurumların açıkladığı son değerleri; kur, altın ve borsanın güncel durumu."));
+  top.appendChild(intro);
+  const g = el("div","gx-list"); (data.gostergeler || []).forEach(x => g.appendChild(gostergeCard(x, true))); top.appendChild(g);
+  // Asgari ücretin dolar karşılığı (canlı kurla)
+  const usd = data.markets?.items?.find(m => /dolar/i.test(m.label))?.value, asg = (data.gostergeler || []).find(x => x.id === "asgari");
+  if (usd && asg){ const p = el("p","hint"); p.textContent = "Net asgari ücret bugünkü kurla yaklaşık " + Math.round(asg.deger / usd).toLocaleString("tr-TR") + " dolar ediyor."; top.appendChild(p); }
+  if (data.markets?.items?.length){
+    const sec = el("section","mod"); sec.style.marginTop = "12px"; sec.appendChild(el("h3", null, "Piyasalar"));
+    const ul = el("ul","gx-mk"); data.markets.items.forEach(m => { const li = el("li"); const dir = m.change > 0 ? "up" : m.change < 0 ? "down" : ""; li.append(el("span", null, m.label), el("b", null, m.value.toLocaleString("tr-TR", {maximumFractionDigits: 2}) + (m.unit ? " " + m.unit : "")), el("span","c " + dir, (dir === "up" ? "▲" : dir === "down" ? "▼" : "") + "%" + Math.abs(m.change).toLocaleString("tr-TR", {minimumFractionDigits: 2, maximumFractionDigits: 2}))); ul.appendChild(li); });
+    sec.appendChild(ul); sec.appendChild(el("p","hint","Kaynak: " + (data.markets.source || "") + ". Anlık değildir, yatırım tavsiyesi değildir.")); top.appendChild(sec);
+  }
+  const ne = nextSection(nextEvents(), "Yaklaşan açıklamalar"); if (ne) top.appendChild(ne);
+  const sh = el("button","btn ghost","Bu sayfayı paylaş"); sh.type = "button"; sh.style.marginTop = "12px"; sh.onclick = () => shareOrCopy({ title: "Rakamlarla Türkiye", text: (data.gostergeler || []).map(x => x.ad + ": " + fmtG(x.deger, x.birim)).join(" · "), url: location.origin + "/rakamlar/" }); top.appendChild(sh);
+  renderAside();
+}
+
+// ---- Terimler sözlüğü ----
+let TERMS = null, TERM_RE = null, termsLoading = false;
+function loadTerms(){
+  if (TERMS || termsLoading) return; termsLoading = true;
+  fetch("terimler.json").then(r => r.json()).then(t => { TERMS = t; const keys = Object.keys(t).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    TERM_RE = new RegExp("(^|[^\\p{L}])(" + keys.join("|") + ")(\\p{L}*)", "iu"); if (!document.querySelector("dialog[open]")) render(); }).catch(() => {});
+}
+function openTerm(key){
+  const t = TERMS[key]; if (!t) return;
+  const body = $("#actBody"); body.textContent = ""; $("#actTitle").textContent = t.ad;
+  body.appendChild(el("p","term-def", t.t)); body.appendChild(el("p","hint","Harman Haber terimler sözlüğü"));
+  track("sozluk:acildi");
+  if (!$("#actSheet").open) $("#actSheet").showModal();
+}
+// Metindeki ilk "max" terimi dokunulabilir yapar
+function glossify(text, max = 1){
+  const frag = document.createDocumentFragment();
+  if (!TERM_RE){ frag.append(text); loadTerms(); return frag; }
+  let rest = text, n = 0;
+  while (rest && n < max){
+    const m = rest.match(TERM_RE); if (!m) break;
+    const start = m.index + m[1].length, word = m[2] + m[3];
+    const key = Object.keys(TERMS).find(k => k === m[2].toLocaleLowerCase("tr")) || m[2].toLocaleLowerCase("tr");
+    frag.append(rest.slice(0, start));
+    const b = el("button","term", word); b.type = "button"; b.onclick = e => { e.preventDefault(); e.stopPropagation(); openTerm(key); };
+    frag.appendChild(b); rest = rest.slice(start + word.length); n++;
+  }
+  frag.append(rest); return frag;
+}
+
+// ---- Meteorolojik uyarılar (MGM) ----
+const PLAKA = {"Adana":1,"Adıyaman":2,"Afyonkarahisar":3,"Ağrı":4,"Amasya":5,"Ankara":6,"Antalya":7,"Artvin":8,"Aydın":9,"Balıkesir":10,"Bilecik":11,"Bingöl":12,"Bitlis":13,"Bolu":14,"Burdur":15,"Bursa":16,"Çanakkale":17,"Çankırı":18,"Çorum":19,"Denizli":20,"Diyarbakır":21,"Edirne":22,"Elazığ":23,"Erzincan":24,"Erzurum":25,"Eskişehir":26,"Gaziantep":27,"Giresun":28,"Gümüşhane":29,"Hakkari":30,"Hatay":31,"Isparta":32,"Mersin":33,"İstanbul":34,"İzmir":35,"Kars":36,"Kastamonu":37,"Kayseri":38,"Kırklareli":39,"Kırşehir":40,"Kocaeli":41,"Konya":42,"Kütahya":43,"Malatya":44,"Manisa":45,"Kahramanmaraş":46,"Mardin":47,"Muğla":48,"Muş":49,"Nevşehir":50,"Niğde":51,"Ordu":52,"Rize":53,"Sakarya":54,"Samsun":55,"Siirt":56,"Sinop":57,"Sivas":58,"Tekirdağ":59,"Tokat":60,"Trabzon":61,"Tunceli":62,"Şanlıurfa":63,"Uşak":64,"Van":65,"Yozgat":66,"Zonguldak":67,"Aksaray":68,"Bayburt":69,"Karaman":70,"Kırıkkale":71,"Batman":72,"Şırnak":73,"Bartın":74,"Ardahan":75,"Iğdır":76,"Yalova":77,"Karabük":78,"Kilis":79,"Osmaniye":80,"Düzce":81};
+function cityWarnings(){ if (!city || city[3] !== "TR") return []; return (data.uyari || {})[PLAKA[city[0]]] || []; }
+function warningBox(){
+  const ws = cityWarnings(); if (!ws.length) return null;
+  const box = el("section","wx-alert"); const ord = {"kırmızı":0,"turuncu":1,"sarı":2};
+  ws.sort((a, b) => (a.gun === "bugün" ? 0 : 1) - (b.gun === "bugün" ? 0 : 1) || ord[a.lv] - ord[b.lv]).slice(0, 3).forEach(w => {
+    const d = el("details","wx " + ({"kırmızı":"red","turuncu":"orange","sarı":"yellow"}[w.lv]));
+    const s = el("summary"); s.append(el("b", null, "⚠️ " + w.lv[0].toLocaleUpperCase("tr") + w.lv.slice(1) + " uyarı, " + w.gun), " · " + (w.w.join(", ") || "olumsuz hava")); d.appendChild(s);
+    d.appendChild(el("p", null, w.t)); d.appendChild(el("small", null, "Kaynak: Meteoroloji Genel Müdürlüğü · " + city[0] + " ilinin bir kısmı ya da tamamı için"));
+    box.appendChild(d);
+  });
+  return box;
+}
+
+// ---- Yerel basından ----
+function localModule(){
+  if (!city) return null; const list = (data.yerel || {})[city[0]]; if (!list?.length) return null;
+  const sec = el("section","mod"); sec.style.marginTop = "12px";
+  const h = el("div","mod-h"); h.appendChild(el("h3", null, "Yerel basından")); sec.appendChild(h);
+  const ul = el("ul","loc-list"); let open = false;
+  const draw = () => { ul.textContent = ""; list.slice(0, open ? 20 : 6).forEach(x => { const li = el("li"); li.appendChild(mono(x.s)); const t = el("div"); t.append(el("small", null, src(x.s).name + " · " + ago(x.d)), link(x.t, x.u)); li.appendChild(t); ul.appendChild(li); }); };
+  draw(); sec.appendChild(ul);
+  if (list.length > 6){ const more = el("button","xt-more","Daha fazla"); more.type = "button"; more.onclick = () => { open = !open; more.textContent = open ? "Daha az" : "Daha fazla"; draw(); }; sec.appendChild(more); }
+  return sec;
+}
+
+// ---- Haftalık oyun sıralaması (isteğe bağlı, takma adla) ----
+const LDR = store.get("gk-lider", null);    // {cid, takma}
+function ldrCid(){ return LDR?.cid || Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36).padStart(2, "0")).join("").slice(0, 16); }
+function gamePoints(id){
+  try {
+    if (!gDone(id)) return 0;
+    if (id === "kelime"){ const s = khLoad(); return s?.won ? Math.max(4, 15 - s.guesses.length * 2) : 2; }
+    if (id === "baglanti"){ const s = nyState("baglanti"); return s.won ? Math.max(4, 12 - (s.mist || 0) * 2) : 3; }
+    if (id === "nonogram"){ const s = nonogramState(); const sec = s.end && s.start ? (s.end - s.start) / 1000 : 600; return Math.max(4, 12 - Math.floor(sec / 120) - (s.checks || 0)); }
+    if (id === "harf"){ const s = nyState("harf"); const w = s.words?.length || 6; return w <= 2 ? 12 : w <= 3 ? 10 : w <= 4 ? 8 : 6; }
+    return 8;
+  } catch(e){ return gDone(id) ? 8 : 0; }
+}
+function submitScore(id){
+  if (!LDR?.takma) return;
+  const k = "gk-ldr-" + todayISO() + "-" + id; if (store.get(k, false)) return;
+  const puan = gamePoints(id); if (!puan) return;
+  fetch(SAYAC + "/skor", { method: "POST", body: JSON.stringify({ cid: LDR.cid, takma: LDR.takma, oyun: id, gun: todayISO(), puan }) }).then(r => { if (r.ok) store.set(k, true); }).catch(() => {});
+}
+function leaderModule(){
+  const sec = el("section","mod ldr"); sec.style.marginTop = "12px";
+  const h = el("div","mod-h"); h.appendChild(el("h3", null, "🏆 Haftalık sıralama")); sec.appendChild(h);
+  if (!LDR?.takma){
+    sec.appendChild(el("p","hint","İstersen bir takma adla haftalık sıralamaya katıl: bitirdiğin her oyun puan getirir, hızlı ve hatasız çözdükçe puanın artar. Yalnızca takma adın ve puanın görünür."));
+    const row = el("div","ldr-join"); const inp = el("input"); inp.placeholder = "Takma ad (2-16 karakter)"; inp.maxLength = 16;
+    const b = el("button","btn","Katıl"); b.type = "button";
+    b.onclick = () => { const t = inp.value.trim(); if (!/^[\p{L}\p{N} ._-]{2,16}$/u.test(t)) return toast("Takma ad 2-16 harf ya da rakam olmalı"); const o = { cid: ldrCid(), takma: t }; store.set("gk-lider", o); Object.assign(window, {}); location.reload(); };
+    row.append(inp, b); sec.appendChild(row); return sec;
+  }
+  const body = el("div"); body.appendChild(el("p","hint","Yükleniyor…")); sec.appendChild(body);
+  GAMES.forEach(g => submitScore(g.id));
+  fetch(SAYAC + "/lider?cid=" + encodeURIComponent(LDR.cid)).then(r => r.json()).then(d => {
+    body.textContent = "";
+    body.appendChild(el("p","hint", "Bu hafta " + d.oyuncu + " oyuncu · pazartesi sıfırlanır"));
+    const ol = el("ol","ldr-list"); (d.ilk || []).slice(0, 10).forEach(x => { const li = el("li", x.ben ? "me" : null); li.append(el("span","r", String(x.sira)), el("span","n", x.takma), el("span","p", x.puan + " puan")); ol.appendChild(li); });
+    body.appendChild(ol);
+    if (d.ben && d.ben.sira > 10) body.appendChild(el("p","ldr-me", "Senin sıran: " + d.ben.sira + ". · " + d.ben.puan + " puan"));
+    if (!d.ben) body.appendChild(el("p","hint","Bu hafta henüz puanın yok; bir oyun bitirince sıralamaya girersin."));
+    const ft = el("p","ldr-ft"); const lv = el("button","linkish","Sıralamadan ayrıl"); lv.type = "button"; lv.onclick = () => { if (confirm("Takma adın bu cihazdan silinsin mi? Bu haftaki puanların listede kalır.")){ store.set("gk-lider", null); location.reload(); } };
+    ft.append("Takma ad: " + LDR.takma + " · ", lv); body.appendChild(ft);
+  }).catch(() => { body.textContent = ""; body.appendChild(el("p","hint","Sıralama şu an yüklenemedi.")); });
+  return sec;
 }
 
 // ---- Konu sayfaları ----
@@ -4247,7 +4453,7 @@ $("#install").onclick = async () => { if (!installEvt) return; installEvt.prompt
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
 // ---- Başlat ----
-{ const h = location.hash.slice(1); if (h.startsWith("konu-")){ view = "topic"; topicSlug = h.slice(5); } else if (h === "oyunlar" || h.startsWith("oyun-")) view = h; else if (h.startsWith("h-")){ view = "haber"; detailKey = h.slice(2); } else if (h.startsWith("k-")) pendingCompare = h; else if (h === "yerel" || h === "saved" || h === "kesfet" || h === "istatistik") view = h; else if (CATS.some(c => c.id === h) || SPECIAL.some(c => c.id === h)) cat = h; }
+{ const h = location.hash.slice(1); if (h.startsWith("konu-")){ view = "topic"; topicSlug = h.slice(5); } else if (h === "oyunlar" || h.startsWith("oyun-")) view = h; else if (h.startsWith("h-")){ view = "haber"; detailKey = h.slice(2); } else if (h.startsWith("k-")) pendingCompare = h; else if (h === "yerel" || h === "saved" || h === "kesfet" || h === "istatistik" || h === "rakamlar") view = h; else if (CATS.some(c => c.id === h) || SPECIAL.some(c => c.id === h)) cat = h; }
 renderNav(); renderTicker();
 load(true);
 track("ziyaret", true); trackView();

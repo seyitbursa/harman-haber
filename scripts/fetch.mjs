@@ -17,9 +17,10 @@ import { dailyGames2 } from "./games2.mjs";
 import { getYoutube } from "./youtube.mjs";
 import { getSports } from "./sports.mjs";
 import { googleTrends, wikiTop } from "./trends.mjs";
-import { buildStatic, writeBulletins } from "./static.mjs";
+import { buildStatic, writeBulletins, writeRakamlar } from "./static.mjs";
 import { weeklyBulletin } from "./bulletin.mjs";
 import { collectIntl } from "./intl.mjs";
+import { mgmWarnings, localNews } from "./local.mjs";
 import { socialPost } from "./social.mjs";
 
 const MAX_PER_FEED = 30;          // her akıştan en fazla
@@ -279,6 +280,11 @@ const soc = await socialPost({ stories, topics, sources: config.sources, prev: p
 const intl = await collectIntl({ prev: prevJson?.intl, force: process.env.FORCE_INTL === "1" }).catch(e => { console.log("  ✗ dünya havuzu → " + e.message); return prevJson?.intl || { items: [] }; });
 const bul = await weeklyBulletin({ prev: prevJson?.bulletins, archive: prevJson?.archive, detailPages: prevJson?.detailPages, intl, key: process.env.GEMINI_API_KEY, usage: sum.usage, callGeminiRaw, articleText, force: process.env.FORCE_BULLETIN === "1" });
 const stat = await buildStatic({ stories, topics, sources: config.sources, prev: prevJson, rg, bulletins: bul.list }).catch(e => { console.log("  ✗ sabit sayfalar → " + e.message); return { topicPages: prevJson?.topicPages || {}, archive: prevJson?.archive || [], rgArchive: prevJson?.rgArchive || [], detailPages: prevJson?.detailPages || {}, count: 0 }; });
+// Şehrim: MGM uyarıları ve yerel gazeteler; Rakamlarla Türkiye ve terimler sözlüğü
+const [uyari, yerel] = await Promise.all([mgmWarnings(), localNews({ feeds: config.yerel, parser })]);
+const gostergeler = JSON.parse(await readFile(new URL("../data/gostergeler.json", import.meta.url), "utf8")).gostergeler;
+await writeFile(new URL("../public/terimler.json", import.meta.url), JSON.stringify(JSON.parse(await readFile(new URL("../data/terimler.json", import.meta.url), "utf8")).terimler));
+await writeRakamlar({ gostergeler, markets, takvim }).catch(e => console.log("  ✗ rakamlar sayfası → " + e.message));
 // Girişim yatırımları günlüğü (son 30 gün): başlıktan tutar ve tur
 const usdTry = markets?.items?.find(m => /dolar/i.test(m.label))?.value;
 const invLog = (prevJson?.invLog || []).filter(x => Date.now() - new Date(x.d) < 30 * 864e5);
@@ -308,6 +314,7 @@ const updatedAt = new Date().toISOString();
 const client = { version: 4, leanInfo: config.leanInfo || null, updatedAt, sources: config.sources, markets, topics, xtrends, quakes,
   notify: cfg.ntfyTopic ? { topic: cfg.ntfyTopic, minSources: cfg.minSources, minQuake: cfg.minQuake, reportTopic: cfg.reportTopic || null } : null,
   game, youtube, sports, gtrends, wtop, rg: rg ? { ...rg, items: rg.items } : null, takvim, checkCands,
+  uyari, yerel, gostergeler,
   bulten: bul.list[0] ? { n: bul.list[0].n, date: bul.list[0].date, satir: bul.list[0].satir } : null, invLog: invLog.slice(0, 80), stories: slim, errors };
 await writeFile(new URL("../public/news.json", import.meta.url), JSON.stringify(client));
 // İlk ekran: en yeni 40 hikâye ve temel alanlar (tam veri arkadan gelir)

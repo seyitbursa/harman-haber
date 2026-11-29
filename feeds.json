@@ -279,6 +279,36 @@
       "name": "Egirisim",
       "mono": "eG",
       "color": "#0F766E"
+    },
+    "bursahakimiyet": {
+      "name": "Bursa Hakimiyet",
+      "mono": "BH",
+      "color": "#B91C1C"
+    },
+    "olay": {
+      "name": "Olay",
+      "mono": "OL",
+      "color": "#1D4ED8"
+    },
+    "egedesonsoz": {
+      "name": "Ege’de Son Söz",
+      "mono": "ES",
+      "color": "#0E7490"
+    },
+    "yeniasir": {
+      "name": "Yeni Asır",
+      "mono": "YA",
+      "color": "#C2410C"
+    },
+    "antalyakorfez": {
+      "name": "Antalya Körfez",
+      "mono": "AK",
+      "color": "#0369A1"
+    },
+    "baskentgazete": {
+      "name": "Başkent Gazete",
+      "mono": "BG",
+      "color": "#4D7C0F"
     }
   },
   "feeds": [
@@ -795,6 +825,38 @@
       "name": "Enver Aysever",
       "channelId": "UCxKbAeXN4VjL_NRj_ijhH-Q",
       "type": "gazeteci"
+    }
+  ],
+  "yerel": [
+    {
+      "source": "bursahakimiyet",
+      "city": "Bursa",
+      "url": "https://www.bursahakimiyet.com.tr/rss"
+    },
+    {
+      "source": "olay",
+      "city": "Bursa",
+      "url": "https://www.olay.com.tr/rss"
+    },
+    {
+      "source": "egedesonsoz",
+      "city": "İzmir",
+      "url": "https://www.egedesonsoz.com/rss"
+    },
+    {
+      "source": "yeniasir",
+      "city": "İzmir",
+      "url": "https://www.yeniasir.com.tr/rss/anasayfa.xml"
+    },
+    {
+      "source": "antalyakorfez",
+      "city": "Antalya",
+      "url": "https://www.antalyakorfez.com/rss"
+    },
+    {
+      "source": "baskentgazete",
+      "city": "Ankara",
+      "url": "https://www.baskentgazete.com.tr/rss"
     }
   ]
 }

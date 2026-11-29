@@ -203,6 +203,7 @@ ${rgArchive.length > 1 ? `<h2>Önceki sayılar</h2><div class="card"><ul class="
     ...editions.map(e => [SITE + comparisonPath(e), e.published, "monthly"]),
     ...archive.map(a => [`${SITE}/gundem/${a.date}/`, a.date, a.date === today ? "hourly" : "never"]),
     ...Object.entries(topicPages).map(([slug, p]) => [`${SITE}/konu/${slug}/`, p.at, "hourly"]),
+    [`${SITE}/rakamlar/`, new Date().toISOString(), "daily"],
     ...Object.entries(detailPages).map(([k, d]) => [`${SITE}/haber/${k}/`, d.at, "hourly"]),
     ...(bulletins.length ? [[`${SITE}/bulten/`, bulletins[0].date, "weekly"], ...bulletins.map(b => [`${SITE}/bulten/${b.n}/`, b.date, "never"])] : []),
     ...(rgArchive.length ? [[`${SITE}/resmi-gazete/`, rgArchive[0].date, "daily"]] : []),
@@ -256,4 +257,22 @@ ${others.length ? `<h2>Önceki sayılar</h2><div class="card"><ul class="l">${ot
     body: `<h1>Harman Haftası</h1><p>Her pazar sabahı haftanın Türkiye ve dünya gündemi, teknoloji, yapay zekâ ve bilim gelişmeleri; kısa, tarafsız ve kaynaklarıyla.</p><div class="card"><ul class="l">${list.map(x => `<li><a href="/bulten/${x.n}/">Sayı ${x.n} · ${dt(x.date)}</a><small>${esc(x.satir.slice(0, 3).join(" · "))}</small></li>`).join("")}</ul></div>`,
     jsonld: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Harman Haftası", url: `${SITE}/bulten/` } });
   return list.length;
+}
+
+// ---- Rakamlarla Türkiye ----
+export async function writeRakamlar({ gostergeler, markets, takvim }) {
+  const fmt = (v, b) => b === "TL" ? v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL" : "%" + v.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
+  const d = x => new Date(x + "T12:00:00+03:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+  const cards = gostergeler.map(g => {
+    const diff = g.deger - g.onceki, nx = (takvim || []).find(e => e.id === g.sonraki);
+    const ch = g.birim === "TL" ? `%${((diff / g.onceki) * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} artış` : `${diff >= 0 ? "+" : "−"}${Math.abs(diff).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} puan`;
+    return `<div class="card gx"><p class="muted">${esc(g.ad)}</p><p class="big">${fmt(g.deger, g.birim)}</p><p>${esc(g.donem)} · önceki: ${fmt(g.onceki, g.birim)} (${esc(g.oncekiDonem)}), ${ch}</p>${g.ek ? `<p class="muted">${esc(g.ek)}</p>` : ""}<p class="muted">Kaynak: <a href="${esc(g.url)}" rel="nofollow noopener" target="_blank">${esc(g.kaynak)}</a> · son kontrol ${d(g.kontrol)}${nx ? ` · sıradaki açıklama: ${d(nx.tarih)}${nx.saat ? " " + nx.saat : ""}` : ""}</p></div>`;
+  }).join("");
+  const mk = (markets?.items || []).map(m => `<li><b>${esc(m.label)}</b><small>${esc(String(m.value.toLocaleString("tr-TR", { maximumFractionDigits: 2 })))}${m.unit ? " " + esc(m.unit) : ""} · günlük %${m.change.toLocaleString("tr-TR", { maximumFractionDigits: 2 })}</small></li>`).join("");
+  const body = `<style>.gx .big{font-size:40px;font-weight:800;margin:2px 0;color:var(--accent)}.gx p{margin:4px 0}</style>
+<h1>Rakamlarla Türkiye</h1><p>Enflasyon, politika faizi, işsizlik ve asgari ücretin son resmî değerleri; kur, altın ve borsanın canlı durumu. Değerler her resmî açıklamadan sonra güncellenir.</p>
+${cards}
+${mk ? `<h2>Piyasalar</h2><div class="card"><ul class="l">${mk}</ul><p class="muted">Kaynak: ${esc(markets.source || "")}. Anlık değildir, yatırım tavsiyesi değildir.</p></div>` : ""}`;
+  await page({ path: "/rakamlar/", title: "Rakamlarla Türkiye: enflasyon, faiz, işsizlik, asgari ücret | Harman Haber", desc: gostergeler.map(g => g.ad + " " + fmt(g.deger, g.birim) + " (" + g.donem + ")").join(" · "), body, appLink: "/#rakamlar",
+    jsonld: { "@context": "https://schema.org", "@type": "Dataset", name: "Rakamlarla Türkiye", description: "Türkiye’nin temel ekonomik göstergelerinin son resmî değerleri", url: `${SITE}/rakamlar/`, creator: { "@type": "Organization", name: "Harman Haber" } } });
 }

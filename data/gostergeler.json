@@ -1,0 +1,9 @@
+{
+  "_aciklama": "Rakamlarla Türkiye. Resmî kurumların açıkladığı son değerler; her açıklamadan sonra güncellenir. Kur, altın ve borsa canlı piyasa verisinden gelir.",
+  "gostergeler": [
+    { "id": "enflasyon", "ad": "Yıllık enflasyon (TÜFE)", "deger": 29.77, "birim": "%", "donem": "Ekim 2026", "onceki": 29.73, "oncekiDonem": "Eylül 2026", "ek": "Aylık %2,58", "kaynak": "TÜİK", "url": "https://data.tuik.gov.tr", "kontrol": "2026-11-29", "sonraki": "tuik-tufe-2026-11", "anahtar": ["enflasyon", "tüfe"] },
+    { "id": "faiz", "ad": "Politika faizi", "deger": 36, "birim": "%", "donem": "22 Ekim 2026 kararı", "onceki": 37, "oncekiDonem": "Eylül 2026", "ek": "Gecelik borç verme %39 · borçlanma %34,5", "kaynak": "TCMB", "url": "https://www.tcmb.gov.tr", "kontrol": "2026-11-29", "sonraki": "tcmb-ppk-2026-12", "anahtar": ["faiz", "politika faizi", "merkez bankası"] },
+    { "id": "issizlik", "ad": "İşsizlik oranı", "deger": 8.4, "birim": "%", "donem": "Eylül 2026", "onceki": 7.9, "oncekiDonem": "Ağustos 2026", "ek": "Atıl iş gücü %31,2 · genç işsizlik %14,8", "kaynak": "TÜİK", "url": "https://data.tuik.gov.tr", "kontrol": "2026-11-29", "anahtar": ["işsizlik", "istihdam"] },
+    { "id": "asgari", "ad": "Net asgari ücret", "deger": 28075.5, "birim": "TL", "donem": "2026", "onceki": 22104.67, "oncekiDonem": "2025", "ek": "Brüt 33.030 TL", "kaynak": "Çalışma ve Sosyal Güvenlik Bakanlığı", "url": "https://www.csgb.gov.tr", "kontrol": "2026-11-29", "anahtar": ["asgari ücret"] }
+  ]
+}

@@ -77,6 +77,18 @@ Sunucu, veritabanı ya da ücretli servis yok. Repo **public** olduğu sürece G
 
 Başlığa dokununca haber önce sitede (`#h-<olay>`) açılır: ortak başlık, görsel, “Özü”, 3+ kaynaklı olaylarda haber metninden çıkarılan 3–4 maddelik “Öne çıkanlar” (Gemini, `addHighlights`), kaynak dağılımı, gözlemler ve bütün kaynakların özgün başlıkları, ilk kaynak, başlık değişikliği, doğrulama, birincil belge, zaman çizelgesi, sırada ne var, YouTube videoları. Tam metin için belirgin “Haberin tamamını …’de oku” düğmesi kaynağa götürür; haber metni sitede yeniden yayımlanmaz. 3+ kaynaklı olayların detay sayfaları arama motorları için `/haber/<olay>/` adresinde sabit sayfa olarak da üretilir (7 gün saklanır, site haritasında); bu olayların paylaşım bağlantısı sabit sayfadır.
 
+## İçerik ekleri (29 Kasım 2026)
+
+- **Rakamlarla Türkiye** (`#rakamlar`, sabit sayfa `/rakamlar/`): `data/gostergeler.json`’daki resmî değerler (enflasyon, politika faizi, işsizlik, net asgari ücret; önceki değer, kaynak, son kontrol, sıradaki açıklama ve takvime ekleme) ve canlı piyasa verisi. Değerler her resmî açıklamadan sonra elle güncellenir. Ekonomi sekmesinde dörtlü özet şeridi.
+- **Terimler sözlüğü** (`data/terimler.json` → `public/terimler.json`): “Özü” satırlarında, detay sayfasında ve öne çıkanlarda geçen terimler (repo, zorunlu karşılık, fezleke, kayyım, iddianame, NATO…) noktalı alt çizgiyle işaretlenir; dokununca tek cümlelik açıklama açılır.
+- **Meteorolojik uyarılar** (`scripts/local.mjs`): MGM’nin bugün/yarın sarı-turuncu-kırmızı uyarıları il bazında; Şehrim’in başında ve yan sütundaki hava kutusunda rozet.
+- **Yerel basın**: Bursa (Bursa Hakimiyet, Olay), İzmir (Ege’de Son Söz, Yeni Asır), Antalya (Antalya Körfez), Ankara (Başkent Gazete) akışları ana akışa girmez; seçili şehrin Şehrim sayfasında “Yerel basından” bölümünde gösterilir (`feeds.json` → `yerel`).
+
+## Oyun ekleri
+
+- **Haftalık sıralama**: isteğe bağlı, takma adla. Bitirilen her oyun puan getirir (Kelime Harmanı az denemede, Bağlantılar az hatayla, Nonogram hızlı ve kontrolsüz çözünce daha çok). Worker `/skor` ve `/lider`, D1 `skor` tablosu; ISO haftası (pazartesi sıfırlanır).
+- **Hafta sonu Nonogram 15×15**: cumartesi ve pazar günleri 12 resimlik ayrı havuzdan (hepsi tahminsiz çözülebilir), 5 Aralık 2026’dan itibaren.
+
 ## Kültür sanat
 
 TRT Haber, Sabah, Cumhuriyet, Evrensel ve Habertürk’ün kültür-sanat akışları; diğer akışlardaki haberler adres yolundan (kultur, sanat, kitap, sinema, tiyatro) ve başlıktan (sergi, tiyatro, opera, konser, sinema, festival, ödüller, edebiyat, müze, arkeoloji, restorasyon…) tanınır. Ünlülerin özel hayatına dair başlıklar Magazin’de kalır.

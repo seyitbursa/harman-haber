@@ -9,6 +9,8 @@ function cors(req, extra = {}) {
 }
 const json = (req, data, status = 200, extra = {}) => new Response(JSON.stringify(data), { status, headers: cors(req, { "Content-Type": "application/json; charset=utf-8", ...extra }) });
 
+// ISO hafta: 2026-W48
+function isoWeek(d) { const t = new Date(d + "T12:00:00Z"); const day = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - day + 3); const y = t.getUTCFullYear(); const f = new Date(Date.UTC(y, 0, 4)); return y + "-W" + String(1 + Math.round(((t - f) / 864e5 - 3 + ((f.getUTCDay() + 6) % 7)) / 7)).padStart(2, "0"); }
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -55,6 +57,30 @@ export default {
       await env.DB.prepare("INSERT OR REPLACE INTO onay (teyit, haber, iddia, sonuc, baslik, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
         .bind(b.teyit, b.haber, clip(b.iddia, 200), clip(b.sonuc, 40), clip(b.baslik, 200), new Date().toISOString()).run();
       return json(req, { tamam: true });
+    }
+    // ---- Haftalık oyun sıralaması (isteğe bağlı, takma adla) ----
+    if (url.pathname === "/skor" && req.method === "POST") {
+      const o = req.headers.get("Origin"); if (o && !ORIGINS.includes(o)) return new Response("", { status: 403 });
+      let b; try { b = JSON.parse(await req.text()); } catch { return json(req, { hata: "geçersiz" }, 400); }
+      const GAMES = ["kelime","manset","rakam","kaynak","petek","baglanti","harf","sudoku","nonogram","mini"];
+      const BAD = /(sik|amk|orospu|piç|yarrak|göt|amcık|ibne|pezevenk|fuck|shit)/i;
+      const takma = String(b.takma || "").trim().replace(/\s+/g, " ");
+      if (!/^[a-z0-9]{12,24}$/.test(b.cid || "") || !GAMES.includes(b.oyun) || !/^\d{4}-\d{2}-\d{2}$/.test(b.gun || "")) return json(req, { hata: "geçersiz" }, 400);
+      if (!/^[\p{L}\p{N} ._-]{2,16}$/u.test(takma) || BAD.test(takma)) return json(req, { hata: "takma ad" }, 400);
+      const today = trDay(), yest = trDay(-1); if (b.gun !== today && b.gun !== yest) return json(req, { hata: "tarih" }, 400);
+      const puan = Math.max(0, Math.min(15, Math.round(+b.puan || 0)));
+      const hafta = isoWeek(b.gun);
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO skor (hafta, cid, takma, oyun, gun, puan) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT(hafta, cid, oyun, gun) DO UPDATE SET puan = MAX(puan, ?6), takma = ?3").bind(hafta, b.cid, takma, b.oyun, b.gun, puan),
+        env.DB.prepare("UPDATE skor SET takma = ?1 WHERE hafta = ?2 AND cid = ?3").bind(takma, hafta, b.cid)
+      ]);
+      return json(req, { tamam: true, hafta });
+    }
+    if (url.pathname === "/lider" && req.method === "GET") {
+      const hafta = isoWeek(trDay()), cid = url.searchParams.get("cid") || "";
+      const { results } = await env.DB.prepare("SELECT cid, MAX(takma) AS takma, SUM(puan) AS puan, COUNT(*) AS oyun FROM skor WHERE hafta = ?1 GROUP BY cid ORDER BY puan DESC, oyun DESC LIMIT 200").bind(hafta).all();
+      const list = results.map((r, i) => ({ sira: i + 1, takma: r.takma, puan: r.puan, oyun: r.oyun, ben: r.cid === cid }));
+      return json(req, { hafta, oyuncu: list.length, ilk: list.slice(0, 20).map(({ ben, ...x }) => ({ ...x, ben })), ben: list.find(x => x.ben) || null }, 200, { "Cache-Control": "no-store" });
     }
     return new Response("Harman Haber sayaç", { status: 404 });
   }

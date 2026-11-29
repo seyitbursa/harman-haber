@@ -121,7 +121,7 @@ a{color:inherit} button,select,input{font:inherit;color:inherit}
 .aside-options label{display:flex;align-items:center;gap:8px;min-height:34px}
 /* ---------- Manşet ---------- */
 .hero{position:relative;background:var(--surface);border-radius:18px;overflow:hidden;margin-top:12px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px var(--shade)}
-.hero .img{display:block;width:100%;height:min(19svh,158px);object-fit:cover;background:var(--line)}
+.hero .img{display:block;width:100%;height:min(21svh,174px);object-fit:cover;background:var(--line)}
 .hero .body{padding:12px 14px}
 .weight{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .weight strong{font-family:var(--head);font-weight:800;font-size:15px;line-height:1.15}
@@ -913,7 +913,6 @@ footer button{border:0;background:none;color:var(--accent);font-weight:600;paddi
   .hero.noimg{grid-template-columns:minmax(0,1fr);grid-template-areas:"body" "cl"}
   .hero .body{padding:16px;display:flex;flex-direction:column;justify-content:center}
   .hero h2{font-size:clamp(22px,2vw,29px)}
-  .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .hero .weight{flex-wrap:nowrap}
   .feed .feed-mod{display:none}
   .newbar{top:calc(env(safe-area-inset-top,0px) + 124px)}
@@ -1604,10 +1603,9 @@ function heroCard(story, eager = true){
   const c = el("article","hero" + (i.image ? "" : " noimg"));
   if (i.image){ const im = img(i.image, "img", eager); im.onerror = () => { im.remove(); c.classList.add("noimg"); }; c.appendChild(im); }
   const body = el("div","body");
-  if (story.items.length >= 2){ const wl = weightLabel(story); wl.style.cursor = "pointer"; wl.setAttribute("role","button"); wl.tabIndex = 0; wl.setAttribute("aria-label", story.items.length + " kaynak verdi. Kaynakları göster"); wl.onclick = () => biasOf(story) ? openBias(story) : openSources(story); wl.onkeydown = e => { if (e.key === "Enter") wl.click(); }; body.appendChild(wl); }
   const h = el("h2"); h.appendChild(storyLink(story)); body.appendChild(h);
-  const m = meta(i);
-  m.appendChild(actions(i, story));
+  const m = el("div","meta");
+  m.append(el("span", isFresh(i.date) ? "fresh" : null, ago(i.date)), actions(i, story, true));
   body.appendChild(m);
   c.appendChild(body);
   return c;
@@ -1761,12 +1759,12 @@ const ICON = {
   flag: "M5 21V4h11l-1.5 4L16 12H5",
   open: "M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"
 };
-function actions(i, story){
+function actions(i, story, headlineCard = false){
   const box = el("span","acts");
   const sh = el("button","act"); sh.type = "button"; sh.setAttribute("aria-label","Paylaş"); sh.appendChild(svgIcon(ICON.share));
   sh.onclick = () => shareStory(i);
-  const mo = el("button","act"); mo.type = "button"; mo.setAttribute("aria-label","Diğer işlemler"); mo.appendChild(svgIcon(ICON.more, 20, {"stroke-width":"3"}));
-  mo.onclick = () => openActions(i, story);
+  const mo = el("button","act"); mo.type = "button"; mo.setAttribute("aria-label", headlineCard ? "Haber kaynakları ve diğer işlemler" : "Diğer işlemler"); mo.appendChild(svgIcon(ICON.more, 20, {"stroke-width":"3"}));
+  mo.onclick = () => openActions(i, story, headlineCard);
   box.append(saveBtn(i, story.category), sh, mo);
   return box;
 }
@@ -1774,11 +1772,18 @@ function menuItem(label, icon, fn){
   const li = el("li"), b = el("button"); b.type = "button"; b.append(svgIcon(icon, 20), document.createTextNode(label));
   b.onclick = fn; li.appendChild(b); return li;
 }
-function openActions(i, story){
+function openActions(i, story, headlineCard = false){
   const body = $("#actBody"); body.textContent = "";
   $("#actTitle").textContent = src(i.source).name;
   body.appendChild(el("p","menu-title", i.title));
   const ul = el("ul","menu-list");
+  if (headlineCard && story.items.length > 1){
+    ul.appendChild(menuItem("Haber kaynakları (" + uniqSrc(story).length + ")", ICON.topic, () => openSources(story)));
+    if (biasOf(story)) ul.appendChild(menuItem("Kaynak dağılımını incele", ICON.topic, () => {
+      $("#actSheet").close();
+      openBias(story);
+    }));
+  }
   ul.appendChild(menuItem("Haberi kaynağında aç", ICON.open, () => { $("#actSheet").close(); window.open(i.url, "_blank", "noopener"); read.add(i.url); store.set("gk-read",[...read].slice(-800)); }));
   ul.appendChild(menuItem("Paylaş", ICON.share, () => { $("#actSheet").close(); shareStory(i); }));
   const tp = topicOfStory(story.id);
@@ -2759,7 +2764,7 @@ function renderKesfet(){
 function backToKesfet(){ const b = el("button","back-link","← Keşfet"); b.type = "button"; b.onclick = () => { location.hash = "kesfet"; window.scrollTo({top:0}); }; return b; }
 // Tek kaynaklı ya da etiketsiz olaylar için kaynak listesi
 function openSources(story){
-  const body = $("#actBody"); body.textContent = ""; $("#actTitle").textContent = story.items.length + " kaynak verdi";
+  const body = $("#actBody"); body.textContent = ""; $("#actTitle").textContent = uniqSrc(story).length + " kaynak verdi";
   const ul = el("ul","vlist");
   story.items.forEach(i => { const li = el("li"), a = link("", i.url), t = el("span"); t.append(el("b", null, i.title), el("small", null, src(i.source).name + ", " + ago(i.date))); a.style.cssText = "display:flex;gap:10px;align-items:center;padding:8px 0;text-decoration:none;border-top:1px solid var(--line)"; a.append(mono(i.source), t); li.appendChild(a); ul.appendChild(li); });
   body.appendChild(ul); if (!$("#actSheet").open) $("#actSheet").showModal();

@@ -50,3 +50,33 @@ export async function wikiTop({ prev, log = console.log }) {
     return { source: "Vikipedi", sourceUrl: "https://tr.wikipedia.org", date: ymd(date), items };
   } catch (e) { log("  ✗ Vikipedi → " + e.message); return prev || null; }
 }
+
+// ---- Müzik ve video trendleri (kworb.net’in herkese açık listeleri): Spotify Türkiye günlük, YouTube Türkiye trend ----
+const strip = s => decode(s.replace(/<[^>]+>/g, "")).trim();
+export async function spotifyTR({ prev, log = console.log }) {
+  if (prev?.at && Date.now() - new Date(prev.at) < 60 * 60e3) return prev;      // saatte bir
+  try {
+    const html = await get("https://kworb.net/spotify/country/tr_daily.html");
+    const body = html.slice(html.indexOf("<tbody"));
+    const items = [...body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].slice(0, 30).map(m => {
+      const tds = [...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(x => x[1]);
+      const track = (tds[2].match(/track\/([A-Za-z0-9]+)\.html/) || [])[1];
+      const [artist, ...rest] = strip(tds[2]).split(" - ");
+      return { rank: +strip(tds[0]), ch: strip(tds[1]), artist, title: rest.join(" - "), streams: +strip(tds[6] || "0").replace(/[^\d]/g, ""), url: track ? "https://open.spotify.com/track/" + track : null };
+    }).filter(x => x.title);
+    return { source: "Spotify (kworb.net)", sourceUrl: "https://kworb.net/spotify/country/tr_daily.html", at: new Date().toISOString(), items };
+  } catch (e) { log("  ✗ Spotify listesi → " + e.message); return prev || null; }
+}
+export async function youtubeTrendTR({ prev, log = console.log }) {
+  if (prev?.at && Date.now() - new Date(prev.at) < 60 * 60e3) return prev;
+  try {
+    const html = await get("https://kworb.net/youtube/trending/tr.html");
+    const body = html.slice(html.indexOf("<tbody"));
+    const items = [...body.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].slice(0, 30).map(m => {
+      const tds = [...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(x => x[1]);
+      const id = (tds[2]?.match(/youtu\.be\/([\w-]{6,})/) || [])[1];
+      return { rank: +strip(tds[0] || ""), ch: strip(tds[1] || ""), title: strip(tds[2] || ""), id };
+    }).filter(x => x.title && x.id);
+    return { source: "YouTube (kworb.net)", sourceUrl: "https://kworb.net/youtube/trending/tr.html", at: new Date().toISOString(), items };
+  } catch (e) { log("  ✗ YouTube trend listesi → " + e.message); return prev || null; }
+}

@@ -16,7 +16,7 @@ import { dailyGames } from "./games.mjs";
 import { dailyGames2 } from "./games2.mjs";
 import { getYoutube } from "./youtube.mjs";
 import { getSports } from "./sports.mjs";
-import { googleTrends, wikiTop } from "./trends.mjs";
+import { googleTrends, wikiTop, spotifyTR, youtubeTrendTR } from "./trends.mjs";
 import { buildStatic, writeBulletins, writeRakamlar } from "./static.mjs";
 import { weeklyBulletin } from "./bulletin.mjs";
 import { collectIntl } from "./intl.mjs";
@@ -265,6 +265,7 @@ const youtube = config.youtube ? await getYoutube({ channels: config.youtube, st
 const sports = await getSports({ stories }).catch(e => ({ errors: [String(e)] }));
 const gtrends = await googleTrends();
 const wtop = await wikiTop({ prev: prevJson?.wtop });
+const [spot, yttr] = await Promise.all([spotifyTR({ prev: prevJson?.spot }), youtubeTrendTR({ prev: prevJson?.yttr })]);
 const game = { kelime: await dailyWord({ stories, prevGame: prevJson?.game?.kelime }), gunluk: await dailyGames({ stories, sources: config.sources, prev: prevJson?.game?.gunluk }) };
 game.nyt = await dailyGames2({ prev: prevJson?.game?.nyt, date: game.gunluk.date, key: process.env.GEMINI_API_KEY, usage: sum.usage, callGeminiRaw, stories }).catch(e => { console.log("  ✗ NYT tarzı oyunlar → " + e.message); return prevJson?.game?.nyt || null; });
 const topicSums = await addTopicSummaries({ topics, stories, sources: config.sources, prevTopicSums: prevJson?.topicSums, usage: sum.usage, key: process.env.GEMINI_API_KEY });
@@ -313,7 +314,7 @@ const slim = stories.map(s => ({ ...s, items: s.items.map(i => { const o = { ...
 const updatedAt = new Date().toISOString();
 const client = { version: 4, leanInfo: config.leanInfo || null, updatedAt, sources: config.sources, markets, topics, xtrends, quakes,
   notify: cfg.ntfyTopic ? { topic: cfg.ntfyTopic, minSources: cfg.minSources, minQuake: cfg.minQuake, reportTopic: cfg.reportTopic || null } : null,
-  game, youtube, sports, gtrends, wtop, rg: rg ? { ...rg, items: rg.items } : null, takvim, checkCands,
+  game, youtube, sports, gtrends, wtop, spot, yttr, rg: rg ? { ...rg, items: rg.items } : null, takvim, checkCands,
   uyari, yerel, gostergeler,
   bulten: bul.list[0] ? { n: bul.list[0].n, date: bul.list[0].date, satir: bul.list[0].satir } : null, invLog: invLog.slice(0, 80), stories: slim, errors };
 await writeFile(new URL("../public/news.json", import.meta.url), JSON.stringify(client));
@@ -322,7 +323,7 @@ const headStories = slim.slice(0, 40);
 await writeFile(new URL("../public/head.json", import.meta.url), JSON.stringify({ version: 4, partial: true, leanInfo: client.leanInfo, updatedAt, sources: config.sources, markets, topics: topics.map(t => ({ ...t, storyIds: t.storyIds.filter(id => headStories.some(s => s.id === id)) })), xtrends, quakes, stories: headStories }));
 // Sunucunun bir sonraki tur için hatırladıkları (okuyucu bu dosyayı indirmez)
 await writeFile(new URL("../public/state.json", import.meta.url),
-  JSON.stringify({ updatedAt, notified: note.state, gists: sum.gists, gistUsage: sum.usage, topicSums, game, wtop, rg, topicPages: stat.topicPages, archive: stat.archive, rgArchive: stat.rgArchive, detailPages: stat.detailPages, social: soc.state, farkCache, neutralCache, originCache, titles, hlCache, bulletins: { list: bul.list }, intl, invLog }));
+  JSON.stringify({ updatedAt, notified: note.state, gists: sum.gists, gistUsage: sum.usage, topicSums, game, wtop, rg, topicPages: stat.topicPages, archive: stat.archive, rgArchive: stat.rgArchive, detailPages: stat.detailPages, social: soc.state, farkCache, neutralCache, originCache, titles, hlCache, bulletins: { list: bul.list }, intl, invLog, spot, yttr }));
 
 const multi = stories.filter(s => s.items.length > 1).length;
 console.log(`${items.length} haber, ${stories.length} hikâye (${multi} tanesi birden çok kaynaktan), piyasa: ${markets.source || "yok"}, ${topics.length} gündem konusu, X gündeminde ${xtrends.items.length} başlık; ${errors.length} akış hata verdi.`);

@@ -77,6 +77,10 @@ Sunucu, veritabanı ya da ücretli servis yok. Repo **public** olduğu sürece G
 
 Başlığa dokununca haber önce sitede (`#h-<olay>`) açılır: ortak başlık, görsel, “Özü”, 3+ kaynaklı olaylarda haber metninden çıkarılan 3–4 maddelik “Öne çıkanlar” (Gemini, `addHighlights`), kaynak dağılımı, gözlemler ve bütün kaynakların özgün başlıkları, ilk kaynak, başlık değişikliği, doğrulama, birincil belge, zaman çizelgesi, sırada ne var, YouTube videoları. Tam metin için belirgin “Haberin tamamını …’de oku” düğmesi kaynağa götürür; haber metni sitede yeniden yayımlanmaz. 3+ kaynaklı olayların detay sayfaları arama motorları için `/haber/<olay>/` adresinde sabit sayfa olarak da üretilir (7 gün saklanır, site haritasında); bu olayların paylaşım bağlantısı sabit sayfadır.
 
+## Okuma ayarları
+
+Ayarlar → Okuma: dört yazı boyutu (Küçük %90, Normal, Büyük %115, Çok büyük %130) ve “Kolay okuma” (daha yüksek kontrast, geniş satır aralığı, sistem yazı tipi, sıkıştırılmamış harfler, animasyonsuz). Bütün `font-size` değerleri `calc(…*var(--fs))` ile ölçeklenir; seçim `<head>`deki küçük betikle ilk boyamadan önce uygulanır (cihazda saklanır).
+
 ## İçerik ekleri (29 Kasım 2026)
 
 - **Rakamlarla Türkiye** (`#rakamlar`, sabit sayfa `/rakamlar/`): `data/gostergeler.json`’daki resmî değerler (enflasyon, politika faizi, işsizlik, net asgari ücret; önceki değer, kaynak, son kontrol, sıradaki açıklama ve takvime ekleme) ve canlı piyasa verisi. Değerler her resmî açıklamadan sonra elle güncellenir. Ekonomi sekmesinde dörtlü özet şeridi.

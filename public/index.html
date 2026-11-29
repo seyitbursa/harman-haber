@@ -697,6 +697,13 @@ body.in-game footer{display:none}
 .hk-l.used{background:#E05A47;border-color:#E05A47;color:#fff}
 .hk-l.last{box-shadow:0 0 0 4px color-mix(in srgb,#E05A47 35%,transparent)}
 .hk-chain{text-align:center;font-weight:700;color:var(--ink-2);min-height:22px;margin:0}
+.g-nonogram{background:#24665e}
+.ng-board{display:grid;grid-template-columns:3.2em repeat(5,minmax(0,1fr));align-items:stretch;max-width:320px;margin:16px auto;color:var(--ink);gap:2px}
+.ng-row,.ng-col{display:grid;place-content:center;font-weight:700;text-align:center}
+.ng-col{white-space:pre-line;align-content:end;line-height:1.1;padding-bottom:4px}
+.ng-cell{aspect-ratio:1;background:var(--surface);border:1px solid var(--ink-3);border-radius:3px;color:var(--ink);font-size:1.35rem;cursor:pointer}
+.ng-cell[data-value="1"]{background:var(--ink)}
+.ng-cell:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
 /* Sudoku */
 .sd-clock{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2);font-weight:700;margin:0 0 6px}
 .sd{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,440px);margin:0 auto;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--surface)}
@@ -1915,6 +1922,7 @@ function renderGames(){
   if (view === "oyun-petek"){ renderPetek(); renderAside(); return; }
   if (view === "oyun-baglanti"){ renderBag(); renderAside(); return; }
   if (view === "oyun-harf"){ renderHarf(); renderAside(); return; }
+  if (view === "oyun-nonogram"){ renderNonogram(); renderAside(); return; }
   if (view === "oyun-sudoku"){ renderSudoku(); renderAside(); return; }
   if (view === "oyun-mini"){ renderMini(); renderAside(); return; }
   // Oyun ekranı
@@ -2125,6 +2133,7 @@ const GAMES = [
   {id:"petek", name:"Petek", desc:"7 harfle, ortadaki harfi kullanarak olabildiğince çok kelime türet."},
   {id:"baglanti", name:"Bağlantılar", desc:"16 kelimeyi ortak noktası olan 4’lü gruplara ayır."},
   {id:"harf", name:"Harf Kutusu", desc:"Kenarlardaki 12 harfin hepsini birbirine bağlanan kelimelerle kullan."},
+  {id:"nonogram", name:"Nonogram", desc:"Satır ve sütun ipuçlarıyla 5×5 kareli bulmacayı çöz."},
   {id:"sudoku", name:"Sudoku", desc:"Her satır, sütun ve kutuda 1’den 9’a kadar rakamlar bir kez."},
   {id:"mini", name:"Mini Bulmaca", desc:"5×5’lik küçük çengel bulmaca; birkaç dakikada biter."}
 ];
@@ -2132,9 +2141,10 @@ const gDec = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.spl
 const gData = id => { const g = data.game?.gunluk; if (!g || !g[id]) return null; try { return id === "petek" ? g.petek : gDec(g[id]); } catch(e){ return null; } };
 const gState = id => { const d = data.game?.gunluk?.date, st = store.get("g-" + id, null); return st && st.date === d ? st : { date: d, ans: [], done: false }; };
 const gSave = (id, st) => store.set("g-" + id, st);
-const GAME_ICON = {kelime:"K", manset:"M", rakam:"#", kaynak:"?", petek:"⬢", baglanti:"▦", harf:"◻", sudoku:"9", mini:"✎"};
+const GAME_ICON = {kelime:"K", manset:"M", rakam:"#", kaynak:"?", petek:"⬢", baglanti:"▦", harf:"◻", sudoku:"9", nonogram:"▧", mini:"✎"};
 // Bir oyun bugün bitti mi?
 function gDone(id){
+  if (id === "nonogram") return nonogramState().done;
   if (id === "kelime"){ const st = khLoad(); return !!st?.done; }
   if (["baglanti","harf","sudoku","mini"].includes(id)) return !!nyState(id).done;
   const st = gState(id);
@@ -2156,6 +2166,7 @@ function nextGameBtn(cur){
   return b;
 }
 const gStatus = id => {
+  if (id === "nonogram"){ const st = nonogramState(); return st.done ? "Çözüldü" : /[12]/.test(st.cells) ? "Devam et" : "Oyna"; }
   if (["baglanti","harf","sudoku","mini"].includes(id)){
     const st = nyState(id), n = nytData();
     if (!n || (id === "baglanti" && !n.bag) || (id === "harf" && !n.harf) || (id === "mini" && !n.mini)) return "Hazırlanıyor";
@@ -2892,6 +2903,83 @@ function renderHarf(){
     f.append(el("span","next","Yarın yeni kutu"), sh); end.appendChild(f);
     const nf = el("div","gm-next"); nf.appendChild(nextGameBtn("harf")); end.appendChild(nf);
     wrap.appendChild(end);
+  }
+}
+
+function nonogramState(date = todayISO()){
+  const saved = store.get("g-nonogram", null);
+  return saved?.date === date && /^[012]{25}$/.test(saved.cells) ? saved : {date, cells:"0".repeat(25), done:false};
+}
+// Her olası 5 hücrelik satırı ipuçlarına göre grupla.
+function nonogramClue(line){
+  return (line.match(/1+/g) || []).map(run => run.length).join(" ") || "0";
+}
+function dailyNonogram(date){
+  let seed = Date.parse(date + "T00:00:00Z") / 86400000;
+  const candidates = Array.from({length:32}, (_, i) => i.toString(2).padStart(5,"0"));
+  for (let attempt = 0; attempt < 100; attempt++){
+    const rows = Array.from({length:5}, () => {
+      seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+      return candidates[1 + ((seed >>> 8) % 30)];
+    });
+    const cols = rows.map((_, x) => rows.map(row => row[x]).join(""));
+    if (cols.some(col => !col.includes("1"))) continue;
+    // Satırları denerken sütun ipuçlarına uymayan dalları hemen ele.
+    const options = line => candidates.filter(c => nonogramClue(c) === nonogramClue(line));
+    const rowOptions = rows.map(options), colOptions = cols.map(options);
+    let solutions = 0;
+    function search(y, columns){
+      if (y === 5){ solutions++; return; }
+      for (const row of rowOptions[y]){
+        const next = columns.map((opts,x) => opts.filter(col => col[y] === row[x]));
+        if (next.every(opts => opts.length)) search(y+1,next);
+        if (solutions > 1) return;
+      }
+    }
+    search(0,colOptions);
+    if (solutions === 1) return rows;
+  }
+  return ["01010","11111","11111","01110","00100"];
+}
+function renderNonogram(){
+  const date = todayISO(), rows = dailyNonogram(date), st = nonogramState(date);
+  const wrap = el("section","gm"); $("#top").appendChild(wrap);
+  wrap.append(gHead("Nonogram", dateTR(date) + " bulmacası"), el("p","hint","Sayılar, o sırada art arda boyanacak kareleri gösterir. Gruplar arasında en az bir boş kare bırak. Bir kareye dokunarak boyalı, çarpı ve boş arasında geçiş yap."));
+  const board = el("div","ng-board");
+  board.appendChild(el("span"));
+  const cols = rows.map((_,x) => nonogramClue(rows.map(row => row[x]).join("")));
+  cols.forEach(clue => board.appendChild(el("span","ng-col",clue.split(" ").join("\n"))));
+  const solution = rows.join("");
+  rows.forEach((row,y) => {
+    const clue = nonogramClue(row);
+    board.appendChild(el("span","ng-row",clue));
+    for (let x=0; x<5; x++){
+      const pos = y*5+x, cell = el("button","ng-cell");
+      cell.type = "button";
+      const paint = () => {
+        const v = st.cells[pos];
+        cell.dataset.value = v;
+        cell.textContent = v === "2" ? "×" : "";
+        cell.disabled = st.done;
+        cell.setAttribute("aria-label", (y+1) + ". satır (" + clue + "), " + (x+1) + ". sütun (" + cols[x] + "), " + ["boş","boyalı","çarpı"][v]);
+      };
+      cell.onclick = () => {
+        if (todayISO() !== date){ render(); return; }
+        const value = (Number(st.cells[pos])+1)%3;
+        st.cells = st.cells.slice(0,pos) + value + st.cells.slice(pos+1);
+        st.done = st.cells.replace(/2/g,"0") === solution;
+        store.set("g-nonogram",st);
+        if (st.done) render(); else paint();
+      };
+      paint(); board.appendChild(cell);
+    }
+  });
+  wrap.appendChild(board);
+  if (st.done){
+    const end = el("div","gm-end"), share = el("button","btn","Sonucu paylaş");
+    share.type = "button";
+    share.onclick = () => shareOrCopy({title:"Nonogram",text:"Harman Haber’de " + dateTR(date) + " Nonogram’ını çözdüm!",url:SITE + "#oyun-nonogram"});
+    end.append(el("h3",null,"Bulmacayı çözdün!"),share,nextGameBtn("nonogram")); wrap.appendChild(end);
   }
 }
 

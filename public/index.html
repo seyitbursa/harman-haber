@@ -1120,8 +1120,19 @@ let gamesLoading = null;
 function loadGames(){
   if (typeof renderGames === "function") return Promise.resolve();
   if (typeof GAMES_SRC === "undefined") return Promise.resolve();
-  return gamesLoading ||= new Promise((ok, fail) => { const sc = document.createElement("script"); sc.src = GAMES_SRC; sc.onload = ok; sc.onerror = () => { gamesLoading = null; fail(); }; document.head.appendChild(sc); });
+  return gamesLoading ||= new Promise((ok, fail) => {
+    const sc = document.createElement("script"); sc.src = GAMES_SRC; sc.onload = ok;
+    sc.onerror = () => {
+      gamesLoading = null;
+      // Sayfa açıkken siteye yeni sürüm geldiyse eski oyun dosyası artık sunucuda yok: sayfayı bir kez yenileyip yeni sürümü al
+      if (!sessionStorage.getItem("hh-games-reload")){ sessionStorage.setItem("hh-games-reload", "1"); location.reload(); return; }
+      fail();
+    };
+    document.head.appendChild(sc);
+  });
 }
+// Oyun dosyasını boşta önceden indir: servis çalışanı saklar, site güncellense de bu sürüm için hazır kalır
+if (typeof GAMES_SRC !== "undefined") (window.requestIdleCallback || (f => setTimeout(f, 4000)))(() => { fetch(GAMES_SRC).then(() => sessionStorage.removeItem("hh-games-reload")).catch(() => {}); });
 const words = t => norm(t).replace(/['’‘`]/g, " ").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 function matches(text, q){
   const tw = words(text);
@@ -1464,7 +1475,7 @@ function render(){
   document.body.classList.toggle("in-game", view === "oyunlar" || view.startsWith("oyun-"));
   if (view === "topic"){ renderTopic(); return; }
   if (view === "oyunlar" || view.startsWith("oyun-")){
-    if (typeof renderGames !== "function"){ const t = $("#top"); t.textContent = ""; $("#feed").textContent = ""; $("#feedHead").hidden = true; t.appendChild(el("p","hint","Oyunlar yükleniyor…")); loadGames().then(render).catch(() => { t.textContent = ""; t.appendChild(el("p","hint","Oyunlar yüklenemedi. Bağlantını kontrol et.")); }); return; }
+    if (typeof renderGames !== "function"){ const t = $("#top"); t.textContent = ""; $("#feed").textContent = ""; $("#feedHead").hidden = true; t.appendChild(el("p","hint","Oyunlar yükleniyor…")); loadGames().then(render).catch(() => { t.textContent = ""; t.appendChild(el("p","hint","Oyunlar yüklenemedi. Bağlantını kontrol edip sayfayı yenile.")); const rb = el("button","btn","Sayfayı yenile"); rb.type = "button"; rb.onclick = () => location.reload(); t.appendChild(rb); }); return; }
     renderGames(); if (view.startsWith("oyun-")) trackGameEnd(view.slice(5)); return;
   }
   if (view === "kesfet"){ renderKesfet(); return; }

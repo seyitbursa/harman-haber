@@ -17,7 +17,8 @@ import { dailyGames2 } from "./games2.mjs";
 import { getYoutube } from "./youtube.mjs";
 import { getSports } from "./sports.mjs";
 import { googleTrends, wikiTop } from "./trends.mjs";
-import { buildStatic } from "./static.mjs";
+import { buildStatic, writeBulletins } from "./static.mjs";
+import { weeklyBulletin } from "./bulletin.mjs";
 import { socialPost } from "./social.mjs";
 
 const MAX_PER_FEED = 30;          // her akıştan en fazla
@@ -256,20 +257,26 @@ const note = cfg.ntfyTopic
 
 await mkdir(new URL("../public/", import.meta.url), { recursive: true });
 const soc = await socialPost({ stories, topics, sources: config.sources, prev: prevJson?.social, dry: !process.env.GITHUB_ACTIONS || !prevJson }).catch(e => ({ state: prevJson?.social || {}, sent: ["HATA " + e.message] }));
-const stat = await buildStatic({ stories, topics, sources: config.sources, prev: prevJson, rg }).catch(e => { console.log("  ✗ sabit sayfalar → " + e.message); return { topicPages: prevJson?.topicPages || {}, archive: prevJson?.archive || [], rgArchive: prevJson?.rgArchive || [], detailPages: prevJson?.detailPages || {}, count: 0 }; });
+// Pazar bülteni (Harman Haftası): detay sayfaları ve günlük arşivden; pazar 07.00’den sonra günde bir kez
+const bul = await weeklyBulletin({ prev: prevJson?.bulletins, archive: prevJson?.archive, detailPages: prevJson?.detailPages, key: process.env.GEMINI_API_KEY, usage: sum.usage, callGeminiRaw, force: process.env.FORCE_BULLETIN === "1" });
+const stat = await buildStatic({ stories, topics, sources: config.sources, prev: prevJson, rg, bulletins: bul.list }).catch(e => { console.log("  ✗ sabit sayfalar → " + e.message); return { topicPages: prevJson?.topicPages || {}, archive: prevJson?.archive || [], rgArchive: prevJson?.rgArchive || [], detailPages: prevJson?.detailPages || {}, count: 0 }; });
 // Okuyucuya giden veri: yalnızca sitenin kullandığı alanlar; özet kısaltılır (Özü varsa RSS özeti gönderilmez)
+await writeBulletins({ list: bul.list, sources: config.sources }).catch(e => console.log("  ✗ bülten sayfaları → " + e.message));
+// Yeni sayı çıktıysa bildirim abonelerine haber ver
+if (bul.made && cfg.ntfyTopic) await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: cfg.ntfyTopic, title: "📬 Harman Haftası " + bul.made.n + " çıktı", message: bul.made.satir.slice(0, 3).join("\n"), click: "https://harmanhaber.app/bulten/" + bul.made.n + "/", tags: ["newspaper"] }) }).catch(() => {});
 const slim = stories.map(s => ({ ...s, items: s.items.map(i => { const o = { ...i }; if (o.gist) delete o.summary; else if (o.summary && o.summary.length > 240) o.summary = o.summary.slice(0, 237).replace(/\s+\S*$/, "") + "…"; return o; }) }));
 const updatedAt = new Date().toISOString();
 const client = { version: 4, leanInfo: config.leanInfo || null, updatedAt, sources: config.sources, markets, topics, xtrends, quakes,
   notify: cfg.ntfyTopic ? { topic: cfg.ntfyTopic, minSources: cfg.minSources, minQuake: cfg.minQuake, reportTopic: cfg.reportTopic || null } : null,
-  game, youtube, sports, gtrends, wtop, rg: rg ? { ...rg, items: rg.items } : null, takvim, checkCands, stories: slim, errors };
+  game, youtube, sports, gtrends, wtop, rg: rg ? { ...rg, items: rg.items } : null, takvim, checkCands,
+  bulten: bul.list[0] ? { n: bul.list[0].n, date: bul.list[0].date, satir: bul.list[0].satir } : null, stories: slim, errors };
 await writeFile(new URL("../public/news.json", import.meta.url), JSON.stringify(client));
 // İlk ekran: en yeni 40 hikâye ve temel alanlar (tam veri arkadan gelir)
 const headStories = slim.slice(0, 40);
 await writeFile(new URL("../public/head.json", import.meta.url), JSON.stringify({ version: 4, partial: true, leanInfo: client.leanInfo, updatedAt, sources: config.sources, markets, topics: topics.map(t => ({ ...t, storyIds: t.storyIds.filter(id => headStories.some(s => s.id === id)) })), xtrends, quakes, stories: headStories }));
 // Sunucunun bir sonraki tur için hatırladıkları (okuyucu bu dosyayı indirmez)
 await writeFile(new URL("../public/state.json", import.meta.url),
-  JSON.stringify({ updatedAt, notified: note.state, gists: sum.gists, gistUsage: sum.usage, topicSums, game, wtop, rg, topicPages: stat.topicPages, archive: stat.archive, rgArchive: stat.rgArchive, detailPages: stat.detailPages, social: soc.state, farkCache, neutralCache, originCache, titles, hlCache }));
+  JSON.stringify({ updatedAt, notified: note.state, gists: sum.gists, gistUsage: sum.usage, topicSums, game, wtop, rg, topicPages: stat.topicPages, archive: stat.archive, rgArchive: stat.rgArchive, detailPages: stat.detailPages, social: soc.state, farkCache, neutralCache, originCache, titles, hlCache, bulletins: { list: bul.list } }));
 
 const multi = stories.filter(s => s.items.length > 1).length;
 console.log(`${items.length} haber, ${stories.length} hikâye (${multi} tanesi birden çok kaynaktan), piyasa: ${markets.source || "yok"}, ${topics.length} gündem konusu, X gündeminde ${xtrends.items.length} başlık; ${errors.length} akış hata verdi.`);

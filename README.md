@@ -76,6 +76,10 @@ Sunucu, veritabanı ya da ücretli servis yok. Repo **public** olduğu sürece G
 
 Başlığa dokununca haber önce sitede (`#h-<olay>`) açılır: ortak başlık, görsel, “Özü”, 3+ kaynaklı olaylarda haber metninden çıkarılan 3–4 maddelik “Öne çıkanlar” (Gemini, `addHighlights`), kaynak dağılımı, gözlemler ve bütün kaynakların özgün başlıkları, ilk kaynak, başlık değişikliği, doğrulama, birincil belge, zaman çizelgesi, sırada ne var, YouTube videoları. Tam metin için belirgin “Haberin tamamını …’de oku” düğmesi kaynağa götürür; haber metni sitede yeniden yayımlanmaz. 3+ kaynaklı olayların detay sayfaları arama motorları için `/haber/<olay>/` adresinde sabit sayfa olarak da üretilir (7 gün saklanır, site haritasında); bu olayların paylaşım bağlantısı sabit sayfadır.
 
+## Harman Haftası (pazar bülteni)
+
+`scripts/bulletin.mjs` her pazar 07.00’den (TSİ) sonraki ilk güncellemede bir sayı hazırlar: son 7 günün detay sayfaları ve günlük gündem arşivinden en çok kaynağın verdiği 40 olay Gemini’ye (güçlü model) verilir; farklı alanlardan 7 madde (“ne oldu, neden önemli”), haftanın rakamı ve kısa bir giriş yazılır. Yalnızca verilen bilgiler kullanılır, tarafsız dil zorunludur. Sayılar `/bulten/<n>/` ve `/bulten/` adreslerinde, RSS’te ve site haritasında yer alır; ntfy abonelerine bildirim gider; sitede Keşfet kartı ve pazar günleri Tümü’nde kapatılabilir bant çıkar. Elle üretmek için `FORCE_BULLETIN=1`.
+
 ## Performans
 
 - **Veri ayrımı:** `news.json` yalnızca sitenin kullandığı alanları içerir (gzip ~190 KB). İlk ekran için en yeni 40 hikâyeyi taşıyan `head.json` (gzip ~15 KB) paralel istenir ve önce çizilir. Sunucunun kendi hafızası (özet önbellekleri, arşivler, bildirim durumu) `state.json`’dadır; okuyucu bu dosyayı indirmez.

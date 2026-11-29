@@ -916,6 +916,11 @@ body.in-game footer{display:none}
 .d-src li:first-child{border-top:0}
 .d-src small{display:block;font-size:12px;color:var(--ink-3);margin-bottom:2px}
 .d-src a{font-weight:600;text-decoration:none;color:var(--ink)} .d-src a:hover{color:var(--accent)}
+
+.bul-bar{display:flex;align-items:center;gap:8px;margin-top:12px;background:color-mix(in srgb,#F97316 12%,var(--surface));border:1px solid color-mix(in srgb,#F97316 35%,transparent);border-radius:14px;padding:10px 8px 10px 14px}
+.bul-bar a{flex:1;min-width:0;text-decoration:none;color:var(--ink)}
+.bul-bar b{display:block;font-size:15px}
+.bul-bar span{display:block;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 footer{color:var(--ink-3);font-size:12.5px;padding:24px 0 0}
 footer p{margin:0 0 6px;max-width:70ch}
 footer button{border:0;background:none;color:var(--accent);font-weight:600;padding:0;cursor:pointer;font-size:12.5px}
@@ -1462,6 +1467,12 @@ function render(){
   if (view === "feed" && cat === "ekonomi" && !q){ const ne = nextSection(nextEvents(), "Yaklaşan kararlar ve veriler"); if (ne) top.appendChild(ne); }
   const narrow = matchMedia("(max-width:899px)").matches;
   if (view === "feed" && cat === "all" && !q && !narrow){ const qs = quickStrip(); if (qs) top.appendChild(qs); }
+  if (view === "feed" && cat === "all" && !q && data.bulten && Date.now() - new Date(data.bulten.date + "T07:00:00+03:00") < 3 * 864e5 && store.get("gk-bulten-kapat", 0) !== data.bulten.n){
+    const bb = el("div","bul-bar"); const a = el("a", null, ""); a.href = "/bulten/" + data.bulten.n + "/"; a.onclick = () => track("bulten:acildi");
+    a.append(el("b", null, "📬 Harman Haftası " + data.bulten.n + " çıktı"), el("span", null, data.bulten.satir.slice(0, 3).join(" · ")));
+    const x = el("button","icon-btn"); x.type = "button"; x.setAttribute("aria-label","Kapat"); x.appendChild(svgIcon("M6 6l12 12M18 6 6 18", 16)); x.onclick = () => { store.set("gk-bulten-kapat", data.bulten.n); render(); };
+    bb.append(a, x); top.appendChild(bb);
+  }
   if (front && list.length){
     const since = Date.now() - 12 * 3600e3;
     if (cat === "all"){
@@ -2782,6 +2793,7 @@ function renderKesfet(){
   g.appendChild(card("🌐", "#0F172A", "İnternet gündemi", "X’te konuşulanlar, Google’da arananlar, Vikipedi’de okunanlar", go2("xgundem")));
   g.appendChild(card("▶", "#DC2626", "YouTube", (ytN ? ytN + " video, " : "") + "haber kanalları ve gazeteciler", go2("youtube")));
   g.appendChild(card("RG", "#B91C1C", "Resmî Gazete", rgN ? "Bugün " + rgN + " düzenleme, sade dille" : "Günün düzenlemeleri, sade dille", go2("resmigazete")));
+  if (data.bulten) g.appendChild(card("📬", "#C2410C", "Harman Haftası", "Pazar bülteni · Sayı " + data.bulten.n + ": " + data.bulten.satir.slice(0, 2).join(", "), () => { track("bulten:acildi"); location.href = "/bulten/" + data.bulten.n + "/"; }, true));
   g.appendChild(card("★", "#B7791F", "Kaydettiklerim", Object.keys(savedMap).length + " kayıtlı haber", go2("saved")));
   g.appendChild(card("📅", "#0F766E", "Gündem arşivi", "Son 30 günün gündemi", () => { location.href = "/gundem/"; }));
   const fs = followsSection(); if (fs) top.appendChild(fs);
@@ -3738,7 +3750,7 @@ function storyLink(story, cardEl){
   a.onclick = () => { if (cardEl) cardEl.classList.add("read"); track("detay:acildi"); };
   return a;
 }
-function findStoryByKey(k){ return data.stories.find(s => s.items.some(i => urlKey(i.url) === k)); }
+function findStoryByKey(k){ return data.stories.find(s => s.pk === k || s.items.some(i => urlKey(i.url) === k)); }
 function renderDetail(){
   const top = $("#top"), feed = $("#feed"); top.textContent = ""; feed.textContent = ""; feed.classList.remove("skel"); $("#feedHead").hidden = true;
   const story = findStoryByKey(detailKey);
@@ -3771,7 +3783,7 @@ function renderDetail(){
   if (ctx.childNodes.length) body.appendChild(ctx);
   const og = originLine(st); if (og) body.appendChild(og);
   // Paylaş
-  const sh = el("button","btn ghost","Paylaş"); sh.type = "button"; sh.style.marginTop = "10px"; sh.onclick = () => shareOrCopy({ title: headline(st), text: headline(st) + (i.gist ? "\n" + i.gist : "") + "\nHarman Haber’de tüm kaynaklarıyla:", url: location.origin + (uniqSrc(story).length >= 3 ? "/haber/" + urlKey(story.items[0].url) + "/" : "/#h-" + urlKey(story.items[0].url)) });
+  const sh = el("button","btn ghost","Paylaş"); sh.type = "button"; sh.style.marginTop = "10px"; sh.onclick = () => shareOrCopy({ title: headline(st), text: headline(st) + (i.gist ? "\n" + i.gist : "") + "\nHarman Haber’de tüm kaynaklarıyla:", url: location.origin + (story.pk ? "/haber/" + story.pk + "/" : "/#h-" + urlKey(story.items[0].url)) });
   body.appendChild(sh);
   art.appendChild(body); top.appendChild(art);
 

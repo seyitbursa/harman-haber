@@ -47,7 +47,7 @@ footer{color:var(--ink-3);font-size:13px;padding:30px 0}
 <main class="w">${body}</main>
 ${comparison ? '<script src="/karsilastir/pilot.js"></script>' : ""}
 <footer class="w"><p><b>Harman Haber</b>: haberin özü, her kaynaktan. 40’a yakın Türk haber kaynağını tek yerde toplar, bir olayı kimin nasıl verdiğini yan yana gösterir.</p>
-<p><a href="/">Ana sayfa</a> · <a href="/gundem/">Gündem arşivi</a> · <a href="/resmi-gazete/">Resmî Gazete özeti</a> · <a href="/karsilastir/">Bir olay, iki manşet</a> · <a href="/rss.xml">RSS</a></p></footer>
+<p><a href="/">Ana sayfa</a> · <a href="/bulten/">Harman Haftası</a> · <a href="/gundem/">Gündem arşivi</a> · <a href="/resmi-gazete/">Resmî Gazete özeti</a> · <a href="/karsilastir/">Bir olay, iki manşet</a> · <a href="/rss.xml">RSS</a></p></footer>
 <script>if (!navigator.webdriver) { const b = document.createElement("script"); b.defer = true; b.src = "https://static.cloudflareinsights.com/beacon.min.js"; b.setAttribute("data-cf-beacon", '{"token": "3eae1e480b86457fa28243ab3d96bec2"}'); document.body.appendChild(b); }</script>
 </body></html>`;
   const dir = new URL("../public" + path, import.meta.url);
@@ -62,7 +62,7 @@ function itemList(items, sources, noTag) {
   }).join("")}</ul>`;
 }
 
-export async function buildStatic({ stories, topics, sources, prev, rg }) {
+export async function buildStatic({ stories, topics, sources, prev, rg, bulletins = [] }) {
   const today = todayTR();
   const editions = JSON.parse(await readFile(new URL("../data/comparisons.json", import.meta.url), "utf8"))
     .sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
@@ -104,6 +104,7 @@ export async function buildStatic({ stories, topics, sources, prev, rg }) {
     const list = t.storyIds.map(id => byId[id]).filter(Boolean).flatMap(s => s.items.map(i => ({ t: i.title, u: i.url, s: i.source, g: i.gist || null }))).slice(0, 40);
     topicPages[t.slug] = { title: t.title || t.label, summary: t.summary || null, items: list, at: new Date().toISOString(), first: topicPages[t.slug]?.first || new Date().toISOString() };
   }
+  Object.entries(topicPages).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(250).forEach(([k]) => delete topicPages[k]);
   for (const [slug, p] of Object.entries(topicPages)) {
     const groups = ["hukumet", "bagimsiz", "muhalefet"].map(g => [g, p.items.filter(i => sources[i.s]?.lean === g)]);
     const desc = p.summary || `${p.title}: ${p.items.length} haber, ${new Set(p.items.map(i => i.s)).size} kaynak. Kim nasıl verdi, yan yana.`;
@@ -143,13 +144,21 @@ ${editions.some(e => e.day === a.date) ? "<h2>Bir olay, iki manşet</h2>" + edit
   // Haber detay sayfaları: 3+ kaynaklı olaylar, 7 gün saklanır (adres uygulamadaki #h-<olay> ile aynı anahtarı kullanır)
   const urlKey = u => { let h = 5381; for (const c of u) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(36); };
   const detailPages = Object.fromEntries(Object.entries(prev?.detailPages || {}).filter(([, v]) => Date.now() - new Date(v.at) < 7 * 864e5));
+  // Aynı olayın eski kayıtlarını birleştir (olayın ilk haberi değiştikçe yeni anahtar oluşmasın): ortak haber adresi olanlardan en yenisi kalır
+  { const byUrl = new Map(); const order = Object.entries(detailPages).sort((a, b) => b[1].at.localeCompare(a[1].at));
+    for (const [k, d] of order) { const dup = d.items.some(i => byUrl.has(i.u)); if (dup) { delete detailPages[k]; continue; } d.items.forEach(i => byUrl.set(i.u, k)); } }
+  const urlToKey = new Map(); Object.entries(detailPages).forEach(([k, d]) => d.items.forEach(i => urlToKey.set(i.u, k)));
   for (const st of stories) {
     const srcs = [...new Set(st.items.map(i => i.source))];
     if (srcs.length < 3) continue;
-    const k = urlKey(st.items[0].url), seen = new Set();
-    detailPages[k] = { t: (st.neutral || st.items[0].title).replace(/\.$/, ""), g: st.items[0].gist || null, hl: st.hl || [], img: st.items[0].image || null, first: st.first || st.date, at: st.date,
+    // Olay daha önce bir sayfa aldıysa aynı adresi kullan (paylaşılan bağlantılar bozulmasın)
+    const k = st.items.map(i => urlToKey.get(i.url)).find(Boolean) || urlKey(st.items[0].url), seen = new Set();
+    st.pk = k;
+    detailPages[k] = { t: (st.neutral || st.items[0].title).replace(/\.$/, ""), g: st.items[0].gist || null, hl: st.hl || [], img: st.items[0].image || null, first: st.first || st.date, at: st.date, cat: st.category,
       origin: st.origin || null, items: st.items.filter(i => !seen.has(i.source) && seen.add(i.source)).map(i => ({ t: i.title, u: i.url, s: i.source, d: i.date })) };
   }
+  // En fazla 600 sayfa (en yeniler)
+  Object.entries(detailPages).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(600).forEach(([k]) => delete detailPages[k]);
   for (const [k, d] of Object.entries(detailPages)) {
     const groups = ["hukumet", "bagimsiz", "muhalefet"].map(g => [g, d.items.filter(i => sources[i.s]?.lean === g)]).filter(([, l]) => l.length);
     const un = d.items.filter(i => !sources[i.s]?.lean);
@@ -195,12 +204,14 @@ ${rgArchive.length > 1 ? `<h2>Önceki sayılar</h2><div class="card"><ul class="
     ...archive.map(a => [`${SITE}/gundem/${a.date}/`, a.date, a.date === today ? "hourly" : "never"]),
     ...Object.entries(topicPages).map(([slug, p]) => [`${SITE}/konu/${slug}/`, p.at, "hourly"]),
     ...Object.entries(detailPages).map(([k, d]) => [`${SITE}/haber/${k}/`, d.at, "hourly"]),
+    ...(bulletins.length ? [[`${SITE}/bulten/`, bulletins[0].date, "weekly"], ...bulletins.map(b => [`${SITE}/bulten/${b.n}/`, b.date, "never"])] : []),
     ...(rgArchive.length ? [[`${SITE}/resmi-gazete/`, rgArchive[0].date, "daily"]] : []),
     ...rgArchive.map(x => [`${SITE}/resmi-gazete/${x.date}/`, x.date, "never"])];
   await writeFile(new URL("../public/sitemap.xml", import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d, f]) => `<url><loc>${u}</loc><lastmod>${new Date(d).toISOString()}</lastmod><changefreq>${f}</changefreq></url>`).join("\n")}\n</urlset>\n`);
   await writeFile(new URL("../public/robots.txt", import.meta.url), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   const rssItems = [...archive.slice(0, 10).map(a => ({ t: `${trDate(a.date)} gündemi`, u: `${SITE}/gundem/${a.date}/`, d: a.date + "T08:00:00+03:00", s: a.top.slice(0, 5).map(x => x.t).join(" · ") })),
     ...Object.entries(topicPages).map(([slug, p]) => ({ t: p.title, u: `${SITE}/konu/${slug}/`, d: p.at, s: p.summary || "" })),
+    ...bulletins.slice(0, 5).map(b => ({ t: `Harman Haftası ${b.n}`, u: `${SITE}/bulten/${b.n}/`, d: b.date + "T09:00:00+03:00", s: b.satir.join(" · ") })),
     ...rgArchive.slice(0, 10).map(x => ({ t: `${trDate(x.date)} Resmî Gazete özeti`, u: `${SITE}/resmi-gazete/${x.date}/`, d: x.date + "T07:00:00+03:00", s: x.items.slice(0, 4).map(i => i.sade || i.title).join(" · ") }))].sort((a, b) => new Date(b.d) - new Date(a.d)).slice(0, 40);
   for (const e of editions.slice(0, 10)) {
     const u = SITE + comparisonPath(e);
@@ -209,4 +220,34 @@ ${rgArchive.length > 1 ? `<h2>Önceki sayılar</h2><div class="card"><ul class="
   rssItems.sort((a,b) => Date.parse(b.d) - Date.parse(a.d));
   await writeFile(new URL("../public/rss.xml", import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Harman Haber</title><link>${SITE}/</link><description>Haberin özü, her kaynaktan.</description><language>tr</language>\n${rssItems.map(i => `<item><title>${esc(i.t)}</title><link>${i.u}</link><guid>${i.guid || i.u}</guid><pubDate>${new Date(i.d).toUTCString()}</pubDate><description>${esc(i.s)}</description></item>`).join("\n")}\n</channel></rss>\n`);
   return { topicPages, archive, rgArchive, detailPages, count: Object.keys(topicPages).length + archive.length + rgArchive.length + Object.keys(detailPages).length };
+}
+
+// ---- Harman Haftası (pazar bülteni) sayfaları ----
+export async function writeBulletins({ list, sources }) {
+  if (!list?.length) return 0;
+  const dt = d => new Date(d + "T09:00:00+03:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" });
+  const srcName = id => sources[id]?.name || id;
+  for (const b of list) {
+    const items = b.maddeler.map(m => `<div class="card bi"><h2>${esc(m.emoji)} ${esc(m.baslik)}</h2><p>${esc(m.metin)}</p>
+<p class="muted">${m.n} kaynak verdi · ${m.kaynaklar.slice(0, 4).map(k => `<a href="${esc(k.u)}" rel="nofollow noopener" target="_blank">${esc(srcName(k.s))}</a>`).join(", ")}${m.kaynaklar.length > 4 ? " ve diğerleri" : ""}${m.key ? ` · <a href="/haber/${esc(m.key)}/">Kim nasıl verdi?</a>` : ""}</p></div>`).join("");
+    const rk = b.rakam ? `<div class="card rk"><p class="muted">Haftanın rakamı</p><p class="big">${esc(b.rakam.sayi)}</p><p>${esc(b.rakam.aciklama)}</p>${b.rakam.key ? `<p><a href="/haber/${esc(b.rakam.key)}/">Haberin kaynakları</a></p>` : `<p><a href="${esc(b.rakam.u)}" rel="nofollow noopener" target="_blank">Haber</a></p>`}</div>` : "";
+    const others = list.filter(x => x.n !== b.n).slice(0, 6);
+    const body = `<style>.bi h2{margin:0 0 6px;font-size:21px}.rk .big{font-size:44px;font-weight:800;margin:4px 0;color:var(--accent)}.satir{font-size:17px;line-height:1.7;margin:6px 0 14px}</style>
+<p class="muted">Harman Haftası · Sayı ${b.n} · ${dt(b.date)}</p>
+<h1>Harman Haftası ${b.n}</h1>
+<p class="satir">${b.satir.map(esc).join("<br>")}</p>
+${b.giris ? `<p>${esc(b.giris)}</p>` : ""}
+${items}
+${rk}
+<div class="card"><b>Her pazar sabahı yeni sayı.</b> Takip etmek için: <a href="/rss.xml">RSS</a> · Harman Haber bildirimlerine abone olanlara pazar sabahı bildirim gider. <p class="muted">Bülten, haftanın en çok kaynağın verdiği olaylarından yapay zekâ yardımıyla hazırlanır; her maddenin kaynaklarına bağlantı verilir.</p></div>
+${others.length ? `<h2>Önceki sayılar</h2><div class="card"><ul class="l">${others.map(x => `<li><a href="/bulten/${x.n}/">Harman Haftası ${x.n}</a><small>${dt(x.date)} · ${esc(x.satir.slice(0, 2).join(" · "))}</small></li>`).join("")}</ul></div>` : ""}`;
+    const desc = b.satir.join(" ").slice(0, 300);
+    await page({ path: `/bulten/${b.n}/`, title: `Harman Haftası ${b.n}: ${dt(b.date)} | Harman Haber`, desc, body, appLink: "/",
+      jsonld: { "@context": "https://schema.org", "@type": "Article", headline: `Harman Haftası ${b.n}`, datePublished: b.date, description: desc, publisher: { "@type": "Organization", name: "Harman Haber", url: SITE }, url: `${SITE}/bulten/${b.n}/` } });
+  }
+  const b0 = list[0];
+  await page({ path: "/bulten/", title: "Harman Haftası: pazar bülteni | Harman Haber", desc: "Her pazar sabahı haftanın en önemli olayları, kısa ve tarafsız. Son sayı: " + b0.satir.join(" "),
+    body: `<h1>Harman Haftası</h1><p>Her pazar sabahı, haftanın en çok kaynağın verdiği olayları kısa ve tarafsız bir özetle.</p><div class="card"><ul class="l">${list.map(x => `<li><a href="/bulten/${x.n}/">Sayı ${x.n} · ${dt(x.date)}</a><small>${esc(x.satir.slice(0, 3).join(" · "))}</small></li>`).join("")}</ul></div>`,
+    jsonld: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Harman Haftası", url: `${SITE}/bulten/` } });
+  return list.length;
 }

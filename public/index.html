@@ -1585,7 +1585,9 @@ function render(){
     const bb = el("div","bul-bar"); const a = el("a", null, ""); a.href = "/bulten/" + data.bulten.n + "/"; a.onclick = () => track("bulten:acildi");
     a.append(el("b", null, "📬 Harman Haftası " + data.bulten.n + " çıktı"), el("span", null, data.bulten.satir.slice(0, 3).join(" · ")));
     const x = el("button","icon-btn"); x.type = "button"; x.setAttribute("aria-label","Kapat"); x.appendChild(svgIcon("M6 6l12 12M18 6 6 18", 16)); x.onclick = () => { store.set("gk-bulten-kapat", data.bulten.n); render(); };
-    bb.append(a, x); top.appendChild(bb);
+    const shb = el("button","icon-btn"); shb.type = "button"; shb.setAttribute("aria-label","Bülteni paylaş"); shb.appendChild(svgIcon(ICON.share, 18));
+    shb.onclick = () => { track("paylas:bulten"); shareOrCopy({ title: "Harman Haftası " + data.bulten.n, text: "Harman Haftası " + data.bulten.n + ": " + data.bulten.satir.slice(0, 3).join(" · "), url: location.origin + "/bulten/" + data.bulten.n + "/" }); };
+    bb.append(a, shb, x); top.appendChild(bb);
   }
   if (front && list.length){
     const since = Date.now() - 12 * 3600e3;

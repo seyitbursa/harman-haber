@@ -230,23 +230,47 @@ export async function writeBulletins({ list, sources }) {
   const dm = d => new Date(d + "T09:00:00+03:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" });
   const srcName = id => sources[id]?.name || id;
   const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-  const item = m => `<div class="bi"><h3>${esc(m.emoji)} ${esc(m.baslik)}</h3><p>${md(m.metin)}</p>
+  let mi = 0;
+  const item = m => { const id = "m" + (++mi); return `<div class="bi" id="${id}"><h3>${esc(m.emoji)} ${esc(m.baslik)}</h3><p>${md(m.metin)}</p>
 <p class="muted src">${m.dis ? "Kaynak: " + m.kaynaklar.map(k => `<a href="${esc(k.u)}" rel="nofollow noopener" target="_blank">${esc(k.ad)}</a>`).join(", ")
-  : `${m.n} kaynak verdi · ${m.kaynaklar.slice(0, 4).map(k => `<a href="${esc(k.u)}" rel="nofollow noopener" target="_blank">${esc(srcName(k.s))}</a>`).join(", ")}${m.kaynaklar.length > 4 ? " ve diğerleri" : ""}${m.key ? ` · <a href="/haber/${esc(m.key)}/">Kim nasıl verdi?</a>` : ""}`}</p></div>`;
+  : `${m.n} kaynak verdi · ${m.kaynaklar.slice(0, 4).map(k => `<a href="${esc(k.u)}" rel="nofollow noopener" target="_blank">${esc(srcName(k.s))}</a>`).join(", ")}${m.kaynaklar.length > 4 ? " ve diğerleri" : ""}${m.key ? ` · <a href="/haber/${esc(m.key)}/">Kim nasıl verdi?</a>` : ""}`} · <button class="sh1" data-id="${id}" data-t="${esc(m.emoji + " " + m.baslik)}">Paylaş</button></p></div>`; };
   for (const b of list) {
+    mi = 0;
     const sections = b.bolumler || [{ emoji: "📰", ad: "Haftanın olayları", maddeler: b.maddeler }];
+    // Paylaşım çubuğu: telefonda sistemin paylaşım menüsü, ayrıca WhatsApp, X, Telegram, LinkedIn ve bağlantı kopyalama
+    const shareUrl = `${SITE}/bulten/${b.n}/`, shareText = `Harman Haftası ${b.n}: ${b.satir.slice(0, 3).join(" · ")}`;
+    const enc = encodeURIComponent;
+    const shareBar = `<div class="shr"><button class="shr-main" data-u="${esc(shareUrl)}" data-t="${esc(shareText)}">↗ Bu sayıyı paylaş</button>
+<a href="https://wa.me/?text=${enc(shareText + "\n" + shareUrl)}" target="_blank" rel="noopener" aria-label="WhatsApp’ta paylaş" class="shr-i wa">WhatsApp</a>
+<a href="https://x.com/intent/post?text=${enc(shareText)}&url=${enc(shareUrl)}" target="_blank" rel="noopener" aria-label="X’te paylaş" class="shr-i x">X</a>
+<a href="https://t.me/share/url?url=${enc(shareUrl)}&text=${enc(shareText)}" target="_blank" rel="noopener" aria-label="Telegram’da paylaş" class="shr-i tg">Telegram</a>
+<a href="https://www.linkedin.com/sharing/share-offsite/?url=${enc(shareUrl)}" target="_blank" rel="noopener" aria-label="LinkedIn’de paylaş" class="shr-i li">LinkedIn</a>
+<button class="shr-i cp" data-u="${esc(shareUrl)}">Bağlantıyı kopyala</button></div>`;
     const rk = b.rakam ? `<div class="card rk"><p class="muted">🔢 Haftanın rakamı</p><p class="big">${esc(b.rakam.sayi)}</p><p>${esc(b.rakam.aciklama)}</p>${b.rakam.key ? `<p><a href="/haber/${esc(b.rakam.key)}/">Haberin kaynakları</a></p>` : `<p><a href="${esc(b.rakam.u)}" rel="nofollow noopener" target="_blank">Haber</a></p>`}</div>` : "";
     const others = list.filter(x => x.n !== b.n).slice(0, 6);
     const range = b.aralik ? `${dm(b.aralik[0])} – ${dt(b.aralik[1])} tarihleri arasındaki kayda değer gelişmeler.` : dt(b.date);
-    const body = `<style>.bi{border-top:1px solid var(--line);padding:14px 0}.bi:first-of-type{border-top:0;padding-top:4px}.bi h3{margin:0 0 6px;font-size:19px;line-height:1.3}.bi p{margin:6px 0}.bi .src{font-size:13px}.rk .big{font-size:44px;font-weight:800;margin:4px 0;color:var(--accent)}.satir{font-size:17px;line-height:1.75;margin:8px 0 14px}.sec h2{margin:0 0 4px}</style>
+    const body = `<style>.shr{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.shr-main{flex:1 1 100%;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 16px;font:700 16px system-ui,sans-serif;cursor:pointer}.shr-i{flex:1 1 auto;text-align:center;text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 10px;font:600 14px system-ui,sans-serif;cursor:pointer}.shr-i.wa{color:#128C7E}.shr-i.tg{color:#229ED9}.shr-i.li{color:#0A66C2}.sh1{border:0;background:none;color:var(--accent);font:inherit;padding:0;cursor:pointer;text-decoration:underline}.bi:target{background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:10px}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:10px;font-size:14px}
+.bi{border-top:1px solid var(--line);padding:14px 0}.bi:first-of-type{border-top:0;padding-top:4px}.bi h3{margin:0 0 6px;font-size:19px;line-height:1.3}.bi p{margin:6px 0}.bi .src{font-size:13px}.rk .big{font-size:44px;font-weight:800;margin:4px 0;color:var(--accent)}.satir{font-size:17px;line-height:1.75;margin:8px 0 14px}.sec h2{margin:0 0 4px}</style>
 <p class="muted">Harman Haftası · Sayı ${b.n} · ${dt(b.date)}</p>
 <h1>Harman Haftası: ${b.n}</h1>
 <p class="muted">${esc(range)}</p>
 <p class="satir">${b.satir.map(esc).join("<br>")}</p>
+${shareBar}
 ${b.giris ? `<p>${esc(b.giris)}</p>` : ""}
 ${sections.map(sc => `<div class="card sec"><h2>${esc(sc.emoji)} ${esc(sc.ad)}</h2>${sc.maddeler.map(item).join("")}</div>`).join("")}
 ${rk}
 <div class="card"><b>Her pazar sabahı yeni sayı.</b> Takip etmek için: <a href="/rss.xml">RSS</a> · Harman Haber bildirimlerine abone olanlara pazar sabahı bildirim gider. <p class="muted">Türkiye ve dünya bölümleri Harman Haber’in izlediği yayınlardan, teknoloji, yapay zekâ ve bilim bölümleri uluslararası yayınlardan yapay zekâ yardımıyla hazırlanır; her maddenin kaynaklarına bağlantı verilir.</p></div>
+<h2>Beğendiysen paylaş</h2>${shareBar}
+<script>
+(function(){
+  function toast(t){ var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 2200); }
+  function copy(u){ (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ toast("Bağlantı kopyalandı"); }, function(){ prompt("Bağlantıyı kopyala:", u); }); }
+  function share(t, u){ if (navigator.share) navigator.share({ title: "Harman Haftası", text: t, url: u }).catch(function(){}); else copy(u); }
+  document.querySelectorAll(".shr-main").forEach(function(b){ b.onclick = function(){ share(b.dataset.t, b.dataset.u); }; });
+  document.querySelectorAll(".shr-i.cp").forEach(function(b){ b.onclick = function(){ copy(b.dataset.u); }; });
+  document.querySelectorAll(".sh1").forEach(function(b){ b.onclick = function(){ share(b.dataset.t + " (Harman Haftası)", location.origin + location.pathname + "#" + b.dataset.id); }; });
+})();
+</script>
 ${others.length ? `<h2>Önceki sayılar</h2><div class="card"><ul class="l">${others.map(x => `<li><a href="/bulten/${x.n}/">Harman Haftası: ${x.n}</a><small>${dt(x.date)} · ${esc(x.satir.slice(0, 2).join(" · "))}</small></li>`).join("")}</ul></div>` : ""}`;
     const desc = b.satir.join(" ").slice(0, 300);
     await page({ path: `/bulten/${b.n}/`, title: `Harman Haftası: ${b.n} · ${dt(b.date)} | Harman Haber`, desc, body, appLink: "/",

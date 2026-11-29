@@ -3404,6 +3404,10 @@ async function renderStats(){
     .forEach(([l, v]) => { const x = el("div"); x.append(el("b", null, v.toLocaleString("tr-TR")), el("span", null, l)); kpi.appendChild(x); });
   box.appendChild(kpi);
   box.appendChild(el("p","hint","Ziyaretçi sayısı, her cihazın günde bir kez sayılmasıyla bulunur; reklam engelleyici kullananlar sayılmayabilir. “Oyun oynayan”, en az bir oyunu açan cihaz sayısıdır; bugün Oyunlar sayfasına giren " + sum(o => o === "ziyaret:oyunlar", today) + " cihaz."));
+  const cmp = el("div","stat-kpi");
+  [["Bugün oturum", sum(o => o === "oturum", today), "Cloudflare’deki “Visits” ile karşılaştır"], ["Bugün sayfa yükleme", sum(o => o === "yukleme", today), "Cloudflare’deki “Page views” ile karşılaştır"]]
+    .forEach(([l, v, h]) => { const x = el("div"); x.append(el("b", null, v.toLocaleString("tr-TR")), el("span", null, l), el("small", null, h)); cmp.appendChild(x); });
+  box.appendChild(cmp);
   box.appendChild(el("p","hint","Cloudflare’deki sayılarla neden farklı? Burada “bugün” Türkiye saatiyle gece yarısından beri sayılır (Cloudflare’de son 24 saat, UTC); ziyaretçi her cihaz için günde bir kez sayılır (Cloudflare her sayfa yüklemesini sayar); sitedeki bölüm geçişleri burada sayfa görüntülemesi sayılır, Cloudflare’de sayılmaz; senin cihazların ve otomatik tarayıcılar burada sayılmaz."));
   // Günlük ziyaretçi grafiği
   box.appendChild(el("h3", null, "Son 30 gün: günlük ziyaretçi"));
@@ -4533,6 +4537,12 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
 renderNav(); renderTicker();
 load(true);
 track("ziyaret", true); trackView();
+// Cloudflare ile karşılaştırılabilir ölçüler: her sayfa yüklemesi ve 30 dakikalık oturum
+track("yukleme");
+{ const last = +(localStorage.getItem("gk-son-etkinlik") || 0); if (Date.now() - last > 30 * 60000) track("oturum"); localStorage.setItem("gk-son-etkinlik", Date.now());
+  document.addEventListener("visibilitychange", () => { if (!document.hidden){ const l = +(localStorage.getItem("gk-son-etkinlik") || 0); if (Date.now() - l > 30 * 60000){ track("oturum"); flushEv(); } } localStorage.setItem("gk-son-etkinlik", Date.now()); }); }
+// Sayfayı hemen kapatanlar da sayılsın: ilk olaylar 15 saniye beklemeden gönderilir
+setTimeout(flushEv, 1500);
 setTimeout(trackPrefs, 4000);
 Promise.all([loadWeather(), loadPrayer()]).then(() => { if (loaded) render(); else renderTicker(); });
 // Her dakika sıradaki vakit sayacını güncelle (gece yarısı geçince yeni günün vakitlerini al)

@@ -45,6 +45,8 @@
 }
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px);-webkit-text-size-adjust:100%}
+/* iPhone’da sayfa en üstte aşağı çekilince lastik etkisi alt menüyü de kaydırıyordu */
+html,body{overscroll-behavior-y:none}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
 a{color:inherit} button,select,input{font:inherit;color:inherit}
@@ -3404,13 +3406,15 @@ function quickStrip(){
   if (ytN) items.push(["youtube", "YouTube", "Haber kanalları ve gazeteciler", "#DC2626", "▶"]);
   if (bl) items.push(["kornokta", "Kör nokta", "Yalnızca bir kesimin verdikleri", "#6D28D9", "◐"]);
   if (rgN) items.push(["resmigazete", "Resmî Gazete", "Bugünkü düzenlemeler, sade dille", "#B91C1C", "RG"]);
+  // Harman Haftası her zaman kısa yollarda; yeni sayı çıktığı günlerde en başta
+  if (data.bulten){ const it = ["bulten", "Harman Haftası", "Sayı " + data.bulten.n + " · haftanın özeti", "#C2410C", "📬", "/bulten/" + data.bulten.n + "/"]; Date.now() - new Date(data.bulten.date + "T07:00:00+03:00") < 2 * 864e5 ? items.unshift(it) : items.push(it); }
   if (!items.length) return null;
   const row = el("nav","qs"); row.setAttribute("aria-label","Öne çıkan bölümler");
-  items.forEach(([h, name, sub, color, ic]) => {
+  items.forEach(([h, name, sub, color, ic, url]) => {
     const b = el("button","qs-i"); b.type = "button";
     const i = el("span","qs-ic", ic); i.style.background = color;
     const t = el("span"); t.append(el("b", null, name), el("small", null, sub));
-    b.append(i, t); b.onclick = () => { track("kisayol:" + h); location.hash = h; window.scrollTo({top:0}); };
+    b.append(i, t); b.onclick = () => { track("kisayol:" + h); if (url){ location.href = url; return; } location.hash = h; window.scrollTo({top:0}); };
     row.appendChild(b);
   });
   return row;

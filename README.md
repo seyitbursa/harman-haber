@@ -79,7 +79,7 @@ Başlığa dokununca haber önce sitede (`#h-<olay>`) açılır: ortak başlık,
 
 ## Harman Haftası (pazar bülteni)
 
-`scripts/bulletin.mjs` her pazar 07.00’den (TSİ) sonraki ilk güncellemede bir sayı hazırlar: son 7 günün detay sayfaları ve günlük gündem arşivinden en çok kaynağın verdiği 40 olay Gemini’ye (güçlü model) verilir; farklı alanlardan 7 madde (“ne oldu, neden önemli”), haftanın rakamı ve kısa bir giriş yazılır. Yalnızca verilen bilgiler kullanılır, tarafsız dil zorunludur. Sayılar `/bulten/<n>/` ve `/bulten/` adreslerinde, RSS’te ve site haritasında yer alır; ntfy abonelerine bildirim gider; sitede Keşfet kartı ve pazar günleri Tümü’nde kapatılabilir bant çıkar. Elle üretmek için `FORCE_BULLETIN=1`.
+`scripts/bulletin.mjs` her pazar 07.00’den (TSİ) sonraki ilk güncellemede bölümlü bir sayı hazırlar: 🇹🇷 Türkiye Gündemi ve 🌍 Dünya Gündemi (son 7 günün detay sayfaları ve günlük gündem arşivinden), 💻 Teknoloji, 🤖 Yapay Zekâ Gündemi ve 🔬 Bilim ve Sağlık (`scripts/intl.mjs` ile 3 saatte bir toplanan uluslararası kaynak havuzundan: TechCrunch, The Verge, Ars Technica, Wired, Engadget, MIT Technology Review, Rest of World, ScienceDaily, ScienceAlert, Medical Xpress, New Scientist; liste `data/bulten-kaynaklar.json`). Dünya haberleri birden çok yayının verip vermediğine göre sıralanır, haber metinlerinin başı okunur; her madde 3-5 cümle (ne oldu, bağlam, neden önemli), üstte emojili kanca satırı, sonda haftanın rakamı. Yalnızca verilen bilgiler kullanılır, tarafsız dil zorunludur. Sayılar `/bulten/<n>/` ve `/bulten/` adreslerinde, RSS’te ve site haritasında yer alır; ntfy abonelerine bildirim gider; sitede Keşfet kartı ve pazar günleri Tümü’nde kapatılabilir bant çıkar. Elle üretmek için `FORCE_BULLETIN=1`.
 
 ## Performans
 

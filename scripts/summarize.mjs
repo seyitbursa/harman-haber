@@ -16,7 +16,7 @@ const decode = t => t
   .replace(/&[a-z]+;/gi, " ");
 
 // Haber sayfasından metin: önce makale paragrafları, olmazsa sayfa açıklaması
-async function articleText(url) {
+export async function articleText(url) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 12000);
   try {
@@ -50,7 +50,7 @@ async function callGemini(key, items) {
   const body = items.map((it, n) => `#${n + 1}\nBaşlık: ${it.title}\nMetin: ${it.text || it.summary || "(metin yok)"}`).join("\n\n");
   return callGeminiRaw(key, PROMPT + "\n\n" + body);
 }
-export async function callGeminiRaw(key, text, models = MODELS) {
+export async function callGeminiRaw(key, text, models = MODELS, maxTokens = 1500) {
   let lastErr;
   // Yedek anahtar (GEMINI_API_KEY_2): ilk anahtar kota sınırına (429) takılırsa aynı model onunla denenir
   const keys = [...new Set([key, process.env.GEMINI_API_KEY_2].filter(Boolean))];
@@ -62,7 +62,7 @@ export async function callGeminiRaw(key, text, models = MODELS) {
           headers: { "Content-Type": "application/json", "x-goog-api-key": k },
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text }] }],
-            generationConfig: { temperature: 0.2, maxOutputTokens: 1500, responseMimeType: "application/json" }
+            generationConfig: { temperature: 0.2, maxOutputTokens: maxTokens, responseMimeType: "application/json" }
           })
         });
         if (r.status === 429 || r.status === 401 || r.status === 403) { lastErr = new Error(model + " " + r.status + " (anahtar " + (keys.indexOf(k) + 1) + ")"); continue; }      // kota ya da anahtar sorunu: sıradaki anahtar

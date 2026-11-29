@@ -226,28 +226,34 @@ ${rgArchive.length > 1 ? `<h2>Önceki sayılar</h2><div class="card"><ul class="
 export async function writeBulletins({ list, sources }) {
   if (!list?.length) return 0;
   const dt = d => new Date(d + "T09:00:00+03:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" });
+  const dm = d => new Date(d + "T09:00:00+03:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" });
   const srcName = id => sources[id]?.name || id;
+  const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  const item = m => `<div class="bi"><h3>${esc(m.emoji)} ${esc(m.baslik)}</h3><p>${md(m.metin)}</p>
+<p class="muted src">${m.dis ? "Kaynak: " + m.kaynaklar.map(k => `<a href="${esc(k.u)}" rel="nofollow noopener" target="_blank">${esc(k.ad)}</a>`).join(", ")
+  : `${m.n} kaynak verdi · ${m.kaynaklar.slice(0, 4).map(k => `<a href="${esc(k.u)}" rel="nofollow noopener" target="_blank">${esc(srcName(k.s))}</a>`).join(", ")}${m.kaynaklar.length > 4 ? " ve diğerleri" : ""}${m.key ? ` · <a href="/haber/${esc(m.key)}/">Kim nasıl verdi?</a>` : ""}`}</p></div>`;
   for (const b of list) {
-    const items = b.maddeler.map(m => `<div class="card bi"><h2>${esc(m.emoji)} ${esc(m.baslik)}</h2><p>${esc(m.metin)}</p>
-<p class="muted">${m.n} kaynak verdi · ${m.kaynaklar.slice(0, 4).map(k => `<a href="${esc(k.u)}" rel="nofollow noopener" target="_blank">${esc(srcName(k.s))}</a>`).join(", ")}${m.kaynaklar.length > 4 ? " ve diğerleri" : ""}${m.key ? ` · <a href="/haber/${esc(m.key)}/">Kim nasıl verdi?</a>` : ""}</p></div>`).join("");
-    const rk = b.rakam ? `<div class="card rk"><p class="muted">Haftanın rakamı</p><p class="big">${esc(b.rakam.sayi)}</p><p>${esc(b.rakam.aciklama)}</p>${b.rakam.key ? `<p><a href="/haber/${esc(b.rakam.key)}/">Haberin kaynakları</a></p>` : `<p><a href="${esc(b.rakam.u)}" rel="nofollow noopener" target="_blank">Haber</a></p>`}</div>` : "";
+    const sections = b.bolumler || [{ emoji: "📰", ad: "Haftanın olayları", maddeler: b.maddeler }];
+    const rk = b.rakam ? `<div class="card rk"><p class="muted">🔢 Haftanın rakamı</p><p class="big">${esc(b.rakam.sayi)}</p><p>${esc(b.rakam.aciklama)}</p>${b.rakam.key ? `<p><a href="/haber/${esc(b.rakam.key)}/">Haberin kaynakları</a></p>` : `<p><a href="${esc(b.rakam.u)}" rel="nofollow noopener" target="_blank">Haber</a></p>`}</div>` : "";
     const others = list.filter(x => x.n !== b.n).slice(0, 6);
-    const body = `<style>.bi h2{margin:0 0 6px;font-size:21px}.rk .big{font-size:44px;font-weight:800;margin:4px 0;color:var(--accent)}.satir{font-size:17px;line-height:1.7;margin:6px 0 14px}</style>
+    const range = b.aralik ? `${dm(b.aralik[0])} – ${dt(b.aralik[1])} tarihleri arasındaki kayda değer gelişmeler.` : dt(b.date);
+    const body = `<style>.bi{border-top:1px solid var(--line);padding:14px 0}.bi:first-of-type{border-top:0;padding-top:4px}.bi h3{margin:0 0 6px;font-size:19px;line-height:1.3}.bi p{margin:6px 0}.bi .src{font-size:13px}.rk .big{font-size:44px;font-weight:800;margin:4px 0;color:var(--accent)}.satir{font-size:17px;line-height:1.75;margin:8px 0 14px}.sec h2{margin:0 0 4px}</style>
 <p class="muted">Harman Haftası · Sayı ${b.n} · ${dt(b.date)}</p>
-<h1>Harman Haftası ${b.n}</h1>
+<h1>Harman Haftası: ${b.n}</h1>
+<p class="muted">${esc(range)}</p>
 <p class="satir">${b.satir.map(esc).join("<br>")}</p>
 ${b.giris ? `<p>${esc(b.giris)}</p>` : ""}
-${items}
+${sections.map(sc => `<div class="card sec"><h2>${esc(sc.emoji)} ${esc(sc.ad)}</h2>${sc.maddeler.map(item).join("")}</div>`).join("")}
 ${rk}
-<div class="card"><b>Her pazar sabahı yeni sayı.</b> Takip etmek için: <a href="/rss.xml">RSS</a> · Harman Haber bildirimlerine abone olanlara pazar sabahı bildirim gider. <p class="muted">Bülten, haftanın en çok kaynağın verdiği olaylarından yapay zekâ yardımıyla hazırlanır; her maddenin kaynaklarına bağlantı verilir.</p></div>
-${others.length ? `<h2>Önceki sayılar</h2><div class="card"><ul class="l">${others.map(x => `<li><a href="/bulten/${x.n}/">Harman Haftası ${x.n}</a><small>${dt(x.date)} · ${esc(x.satir.slice(0, 2).join(" · "))}</small></li>`).join("")}</ul></div>` : ""}`;
+<div class="card"><b>Her pazar sabahı yeni sayı.</b> Takip etmek için: <a href="/rss.xml">RSS</a> · Harman Haber bildirimlerine abone olanlara pazar sabahı bildirim gider. <p class="muted">Türkiye ve dünya bölümleri Harman Haber’in izlediği yayınlardan, teknoloji, yapay zekâ ve bilim bölümleri uluslararası yayınlardan yapay zekâ yardımıyla hazırlanır; her maddenin kaynaklarına bağlantı verilir.</p></div>
+${others.length ? `<h2>Önceki sayılar</h2><div class="card"><ul class="l">${others.map(x => `<li><a href="/bulten/${x.n}/">Harman Haftası: ${x.n}</a><small>${dt(x.date)} · ${esc(x.satir.slice(0, 2).join(" · "))}</small></li>`).join("")}</ul></div>` : ""}`;
     const desc = b.satir.join(" ").slice(0, 300);
-    await page({ path: `/bulten/${b.n}/`, title: `Harman Haftası ${b.n}: ${dt(b.date)} | Harman Haber`, desc, body, appLink: "/",
-      jsonld: { "@context": "https://schema.org", "@type": "Article", headline: `Harman Haftası ${b.n}`, datePublished: b.date, description: desc, publisher: { "@type": "Organization", name: "Harman Haber", url: SITE }, url: `${SITE}/bulten/${b.n}/` } });
+    await page({ path: `/bulten/${b.n}/`, title: `Harman Haftası: ${b.n} · ${dt(b.date)} | Harman Haber`, desc, body, appLink: "/",
+      jsonld: { "@context": "https://schema.org", "@type": "Article", headline: `Harman Haftası: ${b.n}`, datePublished: b.date, description: desc, publisher: { "@type": "Organization", name: "Harman Haber", url: SITE }, url: `${SITE}/bulten/${b.n}/` } });
   }
   const b0 = list[0];
-  await page({ path: "/bulten/", title: "Harman Haftası: pazar bülteni | Harman Haber", desc: "Her pazar sabahı haftanın en önemli olayları, kısa ve tarafsız. Son sayı: " + b0.satir.join(" "),
-    body: `<h1>Harman Haftası</h1><p>Her pazar sabahı, haftanın en çok kaynağın verdiği olayları kısa ve tarafsız bir özetle.</p><div class="card"><ul class="l">${list.map(x => `<li><a href="/bulten/${x.n}/">Sayı ${x.n} · ${dt(x.date)}</a><small>${esc(x.satir.slice(0, 3).join(" · "))}</small></li>`).join("")}</ul></div>`,
+  await page({ path: "/bulten/", title: "Harman Haftası: pazar bülteni | Harman Haber", desc: "Her pazar sabahı haftanın Türkiye, dünya, teknoloji, yapay zekâ ve bilim gündemi. Son sayı: " + b0.satir.join(" "),
+    body: `<h1>Harman Haftası</h1><p>Her pazar sabahı haftanın Türkiye ve dünya gündemi, teknoloji, yapay zekâ ve bilim gelişmeleri; kısa, tarafsız ve kaynaklarıyla.</p><div class="card"><ul class="l">${list.map(x => `<li><a href="/bulten/${x.n}/">Sayı ${x.n} · ${dt(x.date)}</a><small>${esc(x.satir.slice(0, 3).join(" · "))}</small></li>`).join("")}</ul></div>`,
     jsonld: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Harman Haftası", url: `${SITE}/bulten/` } });
   return list.length;
 }

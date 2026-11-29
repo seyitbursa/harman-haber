@@ -1,0 +1,20 @@
+{
+  "_aciklama": "Harman Haftası'nın dünya teknoloji, yapay zekâ ve bilim bölümleri için uluslararası kaynaklar. Yalnızca bültende kullanılır; başlık ve kısa özetten Türkçe, kendi cümlelerimizle yazılır ve kaynağa bağlantı verilir.",
+  "kaynaklar": [
+    { "id": "techcrunch", "ad": "TechCrunch", "url": "https://techcrunch.com/feed/", "tur": "teknoloji" },
+    { "id": "techcrunch-ai", "ad": "TechCrunch", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "tur": "yapayzeka" },
+    { "id": "verge", "ad": "The Verge", "url": "https://www.theverge.com/rss/index.xml", "tur": "teknoloji" },
+    { "id": "verge-ai", "ad": "The Verge", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "tur": "yapayzeka" },
+    { "id": "ars", "ad": "Ars Technica", "url": "https://feeds.arstechnica.com/arstechnica/index", "tur": "teknoloji" },
+    { "id": "wired", "ad": "Wired", "url": "https://www.wired.com/feed/rss", "tur": "teknoloji" },
+    { "id": "engadget", "ad": "Engadget", "url": "https://www.engadget.com/rss.xml", "tur": "teknoloji" },
+    { "id": "mittr", "ad": "MIT Technology Review", "url": "https://www.technologyreview.com/feed/", "tur": "yapayzeka" },
+    { "id": "restofworld", "ad": "Rest of World", "url": "https://restofworld.org/feed/latest", "tur": "teknoloji" },
+    { "id": "hn", "ad": "Hacker News", "url": "https://hnrss.org/best", "tur": "teknoloji" },
+    { "id": "sciencedaily", "ad": "ScienceDaily", "url": "https://www.sciencedaily.com/rss/top/science.xml", "tur": "bilim" },
+    { "id": "sciencedaily-health", "ad": "ScienceDaily", "url": "https://www.sciencedaily.com/rss/top/health.xml", "tur": "saglik" },
+    { "id": "sciencealert", "ad": "ScienceAlert", "url": "https://www.sciencealert.com/feed", "tur": "bilim" },
+    { "id": "medicalxpress", "ad": "Medical Xpress", "url": "https://medicalxpress.com/rss-feed/", "tur": "saglik" },
+    { "id": "newscientist", "ad": "New Scientist", "url": "https://www.newscientist.com/feed/home/", "tur": "bilim" }
+  ]
+}

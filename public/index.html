@@ -710,6 +710,17 @@ body.in-game footer{display:none}
 .ng-board{max-width:360px;padding:10px;background:var(--paper);border-radius:14px;gap:3px}
 .ng-row,.ng-col{color:var(--ink-2);font-variant-numeric:tabular-nums}
 .ng-cell[data-value="1"]{box-shadow:inset 0 0 0 2px var(--surface)}
+.ng-game{--tile:#194d51;--guide:#d5e9e5;max-width:560px;margin-inline:auto}
+.ng-game .gm-head h2{font-family:Georgia,serif;font-size:clamp(2rem,6vw,3rem);letter-spacing:-.045em}
+.ng-help summary{cursor:pointer;color:var(--ink-2);font-weight:650;padding:8px 0}
+.ng-game .ng-board{width:min(100%,390px);box-sizing:border-box;grid-template-columns:2.8em repeat(5,minmax(0,1fr));padding:clamp(8px,2vw,16px);gap:1px;border:1px solid var(--line);background:var(--ink-3);border-radius:15px;box-shadow:0 8px 22px -16px var(--ink)}
+.ng-game .ng-row,.ng-game .ng-col,.ng-board>span:first-child{background:var(--guide);color:#173c40}
+.ng-game .ng-row.matched,.ng-game .ng-col.matched{background:#b1d5ca;text-decoration:line-through}
+.ng-game .ng-cell{border:0;border-radius:0;padding:0}
+.ng-game .ng-cell[data-value="1"]{background:var(--tile);box-shadow:none}
+.ng-game .ng-tools{border:1px solid var(--line);margin:12px auto}
+.ng-game .ng-tools button[aria-pressed=true]{background:var(--tile);color:white}
+@media(prefers-color-scheme:dark){.ng-game{--tile:#9cd9ca;--guide:#bbd7d2}.ng-game .ng-tools button[aria-pressed=true]{color:#143e40}}
 /* Sudoku */
 .sd-clock{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2);font-weight:700;margin:0 0 6px}
 .sd{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,440px);margin:0 auto;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--surface)}
@@ -2951,7 +2962,10 @@ let ngTool = "1";
 function renderNonogram(){
   const date = todayISO(), rows = dailyNonogram(date), st = nonogramState(date);
   const wrap = el("section","gm"); $("#top").appendChild(wrap);
-  wrap.append(gHead("Nonogram", dateTR(date) + " bulmacası"), el("p","hint","Sayılar, o sırada art arda boyanacak kareleri gösterir. Gruplar arasında en az bir boş kare bırak. Aracını seç ve kareye dokun. Aynı işarete tekrar dokunarak silebilirsin."));
+  wrap.classList.add("ng-game");
+  const help = el("details","ng-help");
+  help.append(el("summary",null,"Nasıl oynanır?"), el("p","hint","Sayılar, o sırada art arda boyanacak kareleri gösterir. Gruplar arasında en az bir boş kare bırak. Aracını seç ve kareye dokun. Aynı işarete tekrar dokunarak silebilirsin."));
+  wrap.append(gHead("Nonogram",dateTR(date) + " · 5 × 5"),help);
   const bar = el("div","ng-tools");
   bar.setAttribute("role","group"); bar.setAttribute("aria-label","İşaretleme aracı");
   for (const [value,label] of [["1","■  Boya"],["2","×  İşaretle"]]){
@@ -2963,7 +2977,7 @@ function renderNonogram(){
     };
     bar.appendChild(button);
   }
-  if (!st.done) wrap.appendChild(bar);
+
   const board = el("div","ng-board");
   board.appendChild(el("span"));
   const cols = rows.map((_,x) => nonogramClue(rows.map(row => row[x]).join("")));
@@ -2988,12 +3002,23 @@ function renderNonogram(){
         st.cells = st.cells.slice(0,pos) + value + st.cells.slice(pos+1);
         st.done = st.cells.replace(/2/g,"0") === solution;
         store.set("g-nonogram",st);
-        if (st.done) render(); else paint();
+        if (st.done) render(); else { paint(); refreshClues(); }
       };
       paint(); board.appendChild(cell);
     }
   });
+  function refreshClues(){
+    const marked = st.cells.replace(/2/g,"0");
+    const highlight = (selector, lines, goals) => board.querySelectorAll(selector).forEach((label,i) => {
+      label.classList.toggle("matched", nonogramClue(lines[i]) === goals[i]);
+    });
+    const lines = marked.match(/.{5}/g);
+    highlight(".ng-row",lines,rows.map(nonogramClue));
+    highlight(".ng-col",lines.map((_,x) => lines.map(line => line[x]).join("")),cols);
+  }
+  refreshClues();
   wrap.appendChild(board);
+  if (!st.done) wrap.appendChild(bar);
   if (st.done){
     const end = el("div","gm-end"), share = el("button","btn","Sonucu paylaş");
     share.type = "button";

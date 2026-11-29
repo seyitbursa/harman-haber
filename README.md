@@ -77,6 +77,10 @@ Sunucu, veritabanı ya da ücretli servis yok. Repo **public** olduğu sürece G
 
 Başlığa dokununca haber önce sitede (`#h-<olay>`) açılır: ortak başlık, görsel, “Özü”, 3+ kaynaklı olaylarda haber metninden çıkarılan 3–4 maddelik “Öne çıkanlar” (Gemini, `addHighlights`), kaynak dağılımı, gözlemler ve bütün kaynakların özgün başlıkları, ilk kaynak, başlık değişikliği, doğrulama, birincil belge, zaman çizelgesi, sırada ne var, YouTube videoları. Tam metin için belirgin “Haberin tamamını …’de oku” düğmesi kaynağa götürür; haber metni sitede yeniden yayımlanmaz. 3+ kaynaklı olayların detay sayfaları arama motorları için `/haber/<olay>/` adresinde sabit sayfa olarak da üretilir (7 gün saklanır, site haritasında); bu olayların paylaşım bağlantısı sabit sayfadır.
 
+## Kültür sanat
+
+TRT Haber, Sabah, Cumhuriyet, Evrensel ve Habertürk’ün kültür-sanat akışları; diğer akışlardaki haberler adres yolundan (kultur, sanat, kitap, sinema, tiyatro) ve başlıktan (sergi, tiyatro, opera, konser, sinema, festival, ödüller, edebiyat, müze, arkeoloji, restorasyon…) tanınır. Ünlülerin özel hayatına dair başlıklar Magazin’de kalır.
+
 ## Girişim
 
 Webrazzi (genel ve yatırım akışları) ve Egirisim kaynakları; yatırım, tur, fon ve satın alma başlıkları “Girişim” kategorisine girer (yapay zekâ girişimlerinin yatırım haberleri de). Başlıktan tutar ve tur çıkarılır (değerleme tutarları sayılmaz, dolar dışı tutarlar yaklaşık kurla çevrilir), aynı yatırımı iki yayın verdiyse bir kez sayılır; son 30 günün yatırım günlüğü (`invLog`) Girişim sekmesinin başında “Son yatırımlar” olarak gösterilir.

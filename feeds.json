@@ -521,6 +521,31 @@
       "source": "egirisim",
       "category": "girisim",
       "url": "https://egirisim.com/feed/"
+    },
+    {
+      "source": "trt",
+      "category": "kultur",
+      "url": "https://www.trthaber.com/kultur_sanat_articles.rss"
+    },
+    {
+      "source": "sabah",
+      "category": "kultur",
+      "url": "https://www.sabah.com.tr/rss/kultur-sanat.xml"
+    },
+    {
+      "source": "cumhuriyet",
+      "category": "kultur",
+      "url": "https://www.cumhuriyet.com.tr/rss/kultur-sanat"
+    },
+    {
+      "source": "evrensel",
+      "category": "kultur",
+      "url": "https://www.evrensel.net/rss/kultur.xml"
+    },
+    {
+      "source": "haberturk",
+      "category": "kultur",
+      "url": "https://www.haberturk.com/rss/kategori/kultur-sanat.xml"
     }
   ],
   "leanInfo": {

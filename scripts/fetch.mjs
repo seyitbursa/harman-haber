@@ -42,6 +42,7 @@ const parser = new Parser({
 const RULES = [
   ["spor",      /\b(spor|futbol|basketbol|voleybol|super-?lig|süper lig|transfer)\b/i],
   ["magazin", /\bmagazin\b/i],
+  ["kultur",    /\b(kultur sanat|kültür sanat|kultur|kültür|sanat|kitap sanat|kitap|sinema|tiyatro)\b/i],
   ["saglik",    /\b(?:saglik|sağlık|health|tıp)\b/i],
   ["ekonomi",   /\b(ekonomi|finans|borsa|piyasa|dolar|altin|altın|enflasyon|is-dunyasi|iş dünyası)\b/i],
   ["dunya",     /\b(dunya|dünya|world|uluslararasi|uluslararası)\b/i],
@@ -53,7 +54,7 @@ const AI = /(yapay\s*zek[aâ]|\bAI\b|\bA\.I\.|chatgpt|openai|\bgemini\b|\bclaude
 function guessCategory(item, fallback) {
   const title = (item.title || "").toLocaleLowerCase("tr");
   if (/sağlık kontrol/.test(title) && /transfer|forvet|futbolcu|basketbolcu|kaleci|oyuncu|imza|kulüb/.test(title)) return "spor";
-  if (fallback === "saglik") return fallback;
+  if (fallback === "saglik" || fallback === "kultur") return fallback;
   // Girişim ve yatırım haberleri (yapay zekâ girişimlerinin yatırım haberleri de burada)
   if (fallback === "girisim" || INVEST.test(item.title || "")) return "girisim";
   if (AI.test(item.title || "") || /yapay\s*zek[aâ]/i.test((item.contentSnippet || "").split(/[.!?…]\s/)[0])) return "yapayzeka";
@@ -66,6 +67,7 @@ function guessCategory(item, fallback) {
   // Akışların çoğu siyaset haberini "gündem" altında veriyor: başlıktan tanı (partiler, Meclis, seçim, siyasetçiler)
   if (/\bmhrs\b|e-nabız|aile hekim|halk sağlığı|sağlık bakan|aşılama|kanser tarama|klinik araştırma|klinik çalışma|tıbbi araştırma/.test(title)) return "saglik";
   if (POLITICS.test(item.title || "") && !SPORTY.test(item.title || "")) return "siyaset";
+  if (CULTURE.test(item.title || "") && !SPORTY.test(item.title || "") && !/(eşi|sevgilis|aşk|boşan|nikah|düğün|hamile|bikini|paylaşım yaptı)/i.test(item.title || "")) return "kultur";
   return fallback;
 }
 const SPORTY = /(spor\b|\bkulüb|Galatasaray|Fenerbahçe|Beşiktaş|Trabzonspor|Gençlerbirliği|Başakşehir|\bmaç|transfer|teknik direktör|federasyon|\bTFF\b|\blig\b)/i;
@@ -80,6 +82,8 @@ function parseInvest(t, usdTry) {
   const tur = (t.match(/\b(ön tohum|tohum|pre-seed|seed|seri [A-E]|halka arz)\b/i) || [])[1] || (/fon/i.test(t) && /kapanış|topladı/i.test(t) ? "Fon" : /satın al/i.test(t) ? "Satın alma" : null);
   return { amt: m[1] + " " + m[2].toLowerCase() + " " + (/avro/.test(cur) ? "euro" : cur === "lira" ? "TL" : m[3]), usd: Math.round(n * rate * 10) / 10, tur: tur ? tur.replace(/^seri/i, "Seri").replace(/^tohum/i, "Tohum").replace(/^ön tohum/i, "Ön tohum") : null };
 }
+// Kültür ve sanat: sergi, tiyatro, sinema, müzik, edebiyat, müze ve arkeoloji
+const CULTURE = /(\bsergi(si|sinde|ler)?\b|bienal|tiyatro|opera\b|\bbale\b|senfoni|orkestra|\bkonser|caz festival|film festival|sinema|vizyona gir|belgesel film|\bgala\b|altın portakal|altın koza|oscar|cannes|berlinale|venedik film|\broman(ı|ın|ıyla)?\b|şiir|edebiyat|kitap fuar|\byazar(ı)? .*(kitab|roman)|ressam|heykel|müze(si|sinde|ler)?\b|arkeolo|antik kent|\bkazı(lar|sında)?\b|restorasyon|tarihi eser|el yazma|unesco|grammy|albüm(ü|ünü)?\b)/i;
 const POLITICS = /(\bAK Parti|\bAKP\b|\bCHP\b|\bMHP\b|İYİ Parti|DEM Parti|Yeniden Refah|Yeni Parti|Zafer Partisi|Saadet Partisi|Gelecek Partisi|DEVA Partisi|\bTİP\b|milletvekil|\bTBMM\b|\bMeclis|Genel Başkan|kurultay|erken seçim|seçim anket|\bseçim|kabine|anayasa|kanun teklifi|grup toplantısı|Cumhurbaşkanı Erdoğan|\bErdoğan|Bahçeli|Özgür Özel|İmamoğlu|Mansur Yavaş|Davutoğlu|Babacan|Dervişoğlu|Erbakan|muhalefet|iktidar|partiye geç|rozet tak|belediye başkanı.*(?:parti|istifa|geçti)|fezleke|dokunulmazlık)/i;
 
 function sanitize(xml) {

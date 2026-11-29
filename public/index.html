@@ -3635,6 +3635,18 @@ function sinceLine(story){
   return p;
 }
 
+
+// ---- Olay benzerliği (zaman çizelgesi yalnızca gerçekten aynı konudaki olayları göstersin) ----
+const SIG_STOP = new Set("ve ile için gibi olan oldu olarak daha sonra kadar bir bu şu o de da mi mı ne nasıl neden yeni son büyük ilk ikinci üç dört beş açıklama açıkladı dedi etti yaptı verdi geldi gitti".split(" "));
+function storySigC(s, label = ""){
+  const text = s.items.slice(0, 3).map(i => i.title + " " + (i.gist || "")).join(" ");
+  const tk = t => new Set(t.toLocaleLowerCase("tr").replace(/['’‘`][\p{L}]+/gu, "").split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 4 && !SIG_STOP.has(w)).map(w => w.slice(0, 5)));
+  const pr = t => new Set((t.match(/(?:^|\s)([A-ZÇĞİÖŞÜ][\p{L}]{2,})/gu) || []).map(w => w.trim().replace(/['’].*$/, "").toLocaleLowerCase("tr").slice(0, 5)));
+  const lab = tk(label);
+  return { T: new Set([...tk(text)].filter(w => !lab.has(w))), P: new Set([...pr(text)].filter(w => !lab.has(w))) };
+}
+function relatedC(a, b){ let t = 0, p = 0; for (const w of a.T) if (b.T.has(w)) t++; for (const w of a.P) if (b.P.has(w)) p++; return t >= 2 || (p >= 1 && t >= 1); }
+
 // ---- Olayın zaman çizelgesi (konu sayfası) ----
 // Konudaki olaylardan en fazla 5 dönüm noktası: en eski, en yeni ve en çok kaynağın verdikleri; tarih sırasıyla.
 function timelineSection(list){
@@ -3955,7 +3967,8 @@ function renderDetail(){
   // Konu: sırada ne var, zaman çizelgesi
   const tp = topicOfStory(story.id);
   if (tp){
-    const list = (tp.storyIds || []).map(id => data.stories.find(s => s.id === id)).filter(Boolean);
+    const A = storySigC(story, tp.label);
+    const list = (tp.storyIds || []).map(id => data.stories.find(s => s.id === id)).filter(Boolean).filter(s => s.id === story.id || relatedC(A, storySigC(s, tp.label)));
     const ne = nextSection(nextEvents((tp.title || "") + " " + tp.label + " " + headline(st))); if (ne) top.appendChild(ne);
     const tln = timelineSection(list); if (tln) top.appendChild(tln);
     const go = el("button","cmp","Konunun bütün haberleri: " + (tp.title || tp.label) + " →"); go.type = "button"; go.onclick = () => goTopic(tp); top.appendChild(go);

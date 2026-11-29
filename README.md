@@ -116,6 +116,7 @@ Webrazzi (genel ve yatırım akışları) ve Egirisim kaynakları; yatırım, tu
 - **Konu eşleştirme** (`scripts/topics.mjs`): kısa kelimeler yalnızca ekli biçimleriyle eşleşir (fon ≠ fonksiyon); suç, soruşturma ve dava konularında ve konunun baskın kategorisinden farklı kategorideki haberlerde konu kelimelerinin hepsi başlıkta geçmelidir. Birden çok kişiyi kapsayan tek ad (ör. "Serdar") konu olamaz.
 - **Aynı olayın birleştirilmesi** (`mergeByGist`, `scripts/cluster.mjs`): başlıkları farklı yazılmış haberler “Özü” özetlerinin benzerliği, ortak özel isimler ve 12 saatlik pencereyle tek olayda toplanır.
 - **Ortak başlık**: 3 ve daha fazla kaynağın verdiği olaylarda kartta tek bir yayıncının başlığı yerine Gemini’nin yazdığı tarafsız “kim ne yaptı” başlığı gösterilir; her yayıncının özgün başlığı “başlıkları karşılaştır” panelinde.
+- **Konu tutarlılığı** (`coherent`, `scripts/topics.mjs`): tek kelimelik ya da tamamı özel ad olan konu adlarında (“İHA”, “Suudi Arabistan”) haber, konu adı dışında ana olayla en az iki ayırt edici kelime ya da bir özel ad ve bir kelime paylaşmıyorsa konuya girmez; başlıklarda küçük harfle de geçen tek kelimeler (“yıldız”) konu olamaz; tek habere inen konu düşer. Detay sayfasındaki zaman çizelgesi ayrıca o habere benzemeyen olayları göstermez.
 - **Regresyon testleri** (`scripts/test.mjs`): her güncellemeden önce çalışır; başarısız olursa yayın yapılmaz.
 
 ## Arama motorları ve paylaşım

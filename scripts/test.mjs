@@ -46,4 +46,12 @@ t("Birden çok kişiyi kapsayan tek ad konu olmaz (Serdar)", () => {
   const labels = trendingTopics(st, { minSources: 3 }).map(x => x.label);
   assert.ok(!labels.includes("Serdar"), "tek başına 'Serdar' konu olmamalı: " + labels.join(", "));
 });
+import { coherent } from "./topics.mjs";
+t("Tek kelimelik konu (İHA) ilgisiz olayları zaman çizelgesine toplamaz", () => {
+  const mk = (id, n, title) => ({ id, date: "2026-11-29T10:00:00Z", items: Array.from({ length: n }, (_, k) => ({ source: "s" + k, title })) });
+  const st = [mk("a", 3, "Rize’de çay bahçesine İHA düştü: 4 evin camları kırıldı"), mk("b", 1, "Rize’de düşen İHA’nın çay bahçesinde evlere verdiği hasar tespit edildi"),
+              mk("c", 1, "Ukrayna: Rusya bu hafta 1960’tan fazla İHA ile saldırdı"), mk("d", 1, "Bayraktar 20 yıllık İHA hikayesini anlattı")];
+  const kept = coherent(st, "İHA").map(s => s.id);
+  assert.deepEqual(kept.sort(), ["a", "b"]);
+});
 console.log(n + " test geçti.");

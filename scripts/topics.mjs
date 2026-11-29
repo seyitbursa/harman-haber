@@ -84,6 +84,9 @@ export function trendingTopics(stories, { hours = 12, minSources = 3, max = 8 } 
     }
   }
   for (const [k, e] of bySources) if (!k.includes(" ") && (follow.get(k)?.size || 0) >= 2) bySources.delete(k);
+  const lowerSeen = new Set();
+  for (const s of stories) for (const it of s.items) for (const w of it.title.split(/\s+/)) { const c = clean(w); if (c && !isCap(c)) lowerSeen.add(c.toLocaleLowerCase("tr").slice(0, 6)); }
+  for (const [k] of bySources) if (!k.includes(" ") && lowerSeen.has(k.slice(0, 6))) bySources.delete(k);
   let list = [...bySources.values()].filter(e => e.sources.size >= minSources && e.stories.size >= 2)
     .map(e => ({ label: e.label, sources: e.sources.size, stories: e.stories.size, words: e.label.split(" ").length }));
   // Uzun ifade aynı kapsama sahipse kısasını ele: "Mustafa Yazıcı" varken "Yazıcı" gösterilmez
@@ -119,4 +122,32 @@ export function matchTopic(label, story, { dominantCat, sensitive } = {}) {
     const tw = words(strict ? i.title : i.title + " " + (i.gist || ""));
     return ws.every(w => wordHit(w, tw));
   });
+}
+
+// ---- Konu tutarlılığı ----
+// Tek kelimelik konu adları (ör. "Yıldız", "İHA", "Filistin") farklı olayları aynı konuya toplayabilir.
+// Konunun ana olayına (en çok kaynağın verdiği haber) gerçekten benzeyen haberler kalır: konu adı dışında
+// en az iki ortak ayırt edici kelime ya da bir ortak özel ad ve bir ortak kelime.
+const STOP_C = new Set("ve ile için gibi olan oldu olarak daha sonra kadar bir bu şu o de da mi mı ne nasıl neden yeni son büyük ilk ikinci üç dört beş açıklama açıkladı dedi etti yaptı verdi geldi gitti".split(" "));
+const toks = t => new Set(t.toLocaleLowerCase("tr").replace(/['’‘`][\p{L}]+/gu, "").split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 4 && !STOP_C.has(w)).map(w => w.slice(0, 5)));
+const props = t => new Set((t.match(/(?:^|\s)([A-ZÇĞİÖŞÜ][\p{L}]{2,})/gu) || []).map(w => w.trim().replace(/['’].*$/, "").toLocaleLowerCase("tr").slice(0, 5)));
+export function storySig(s, label = "") {
+  const text = s.items.slice(0, 3).map(i => i.title + " " + (i.gist || "")).join(" ");
+  const lab = toks(label);
+  const T = new Set([...toks(text)].filter(w => !lab.has(w))), P = new Set([...props(text)].filter(w => !lab.has(w)));
+  return { T, P };
+}
+export function related(a, b) {
+  let t = 0, p = 0; for (const w of a.T) if (b.T.has(w)) t++; for (const w of a.P) if (b.P.has(w)) p++;
+  return t >= 2 || (p >= 1 && t >= 1);
+}
+export function coherent(stories, label) {
+  // "Asgari ücret" gibi küçük harfli kavramlar belirgindir; tek kelimelik ya da tamamı özel ad olan konular
+  // (ör. "İHA", "Suudi Arabistan") farklı olayları toplayabildiği için ana olaya benzerlik aranır
+  const words = label.trim().split(/\s+/);
+  if (stories.length < 2 || (words.length > 1 && words.some(w => !/^[\p{Lu}\d]/u.test(w)))) return stories;
+  const uniq = s => new Set(s.items.map(i => i.source)).size;
+  const anchor = [...stories].sort((a, b) => uniq(b) - uniq(a) || b.date.localeCompare(a.date))[0];
+  const A = storySig(anchor, label);
+  return stories.filter(s => s === anchor || related(A, storySig(s, label)));
 }

@@ -3,7 +3,7 @@ import Parser from "rss-parser";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { cluster, mergeByGist } from "./cluster.mjs";
 import { getMarkets } from "./markets.mjs";
-import { trendingTopics, matchTopic, SENSITIVE } from "./topics.mjs";
+import { trendingTopics, matchTopic, SENSITIVE, coherent } from "./topics.mjs";
 import { getXTrends } from "./xtrends.mjs";
 import { getQuakes } from "./quakes.mjs";
 import { notify, previousJson } from "./notify.mjs";
@@ -252,8 +252,10 @@ for (const t of topics) {
   const dominantCat = Object.entries(cc).sort((a, b) => b[1] - a[1])[0]?.[0];
   const sensitive = SENSITIVE.test(t.label) || loose.filter(s => SENSITIVE.test(s.items.map(i => i.title).join(" "))).length >= loose.length / 2;
   t.sensitive = sensitive || undefined;
-  t.storyIds = stories.filter(s => matchTopic(t.label, s, { dominantCat, sensitive })).map(s => s.id);
+  t.storyIds = coherent(stories.filter(s => matchTopic(t.label, s, { dominantCat, sensitive })), t.label).map(s => s.id);
 }
+// Tutarlılık süzgecinden sonra tek habere inen konular konu sayılmaz
+for (let i = topics.length - 1; i >= 0; i--) if (topics[i].storyIds.length < 2) topics.splice(i, 1);
 // Aynı haberleri kapsayan konuları birleştir ("Cem Küçük" ve "Tahir Sarıkaya" gibi): öndeki kalır
 for (let i = topics.length - 1; i > 0; i--) {
   const mine = new Set(topics[i].storyIds);

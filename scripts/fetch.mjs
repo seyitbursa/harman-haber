@@ -282,7 +282,8 @@ const soc = await socialPost({ stories, topics, sources: config.sources, prev: p
 // Pazar bülteni (Harman Haftası): detay sayfaları ve günlük arşivden; pazar 07.00’den sonra günde bir kez
 const intl = await collectIntl({ prev: prevJson?.intl, force: process.env.FORCE_INTL === "1" }).catch(e => { console.log("  ✗ dünya havuzu → " + e.message); return prevJson?.intl || { items: [] }; });
 const bul = await weeklyBulletin({ prev: prevJson?.bulletins, archive: prevJson?.archive, detailPages: prevJson?.detailPages, intl, key: process.env.GEMINI_API_KEY, usage: sum.usage, callGeminiRaw, articleText, force: process.env.FORCE_BULLETIN === "1" });
-const stat = await buildStatic({ stories, topics, sources: config.sources, prev: prevJson, rg, bulletins: bul.list }).catch(e => { console.log("  ✗ sabit sayfalar → " + e.message); return { topicPages: prevJson?.topicPages || {}, archive: prevJson?.archive || [], rgArchive: prevJson?.rgArchive || [], detailPages: prevJson?.detailPages || {}, count: 0 }; });
+const writtenDetailKeys = new Set();
+const stat = await buildStatic({ stories, topics, sources: config.sources, prev: prevJson, rg, bulletins: bul.list, writtenDetailKeys }).catch(e => { console.log("  ✗ sabit sayfalar → " + e.message); return { topicPages: prevJson?.topicPages || {}, archive: prevJson?.archive || [], rgArchive: prevJson?.rgArchive || [], detailPages: prevJson?.detailPages || {}, count: 0 }; });
 // Şehrim: MGM uyarıları ve yerel gazeteler; Rakamlarla Türkiye ve terimler sözlüğü
 const [uyari, yerel] = await Promise.all([mgmWarnings(), localNews({ feeds: config.yerel, parser })]);
 const gostergeler = JSON.parse(await readFile(new URL("../data/gostergeler.json", import.meta.url), "utf8")).gostergeler;
@@ -309,7 +310,7 @@ invLog.sort((a, b) => a.d.localeCompare(b.d));
     if (j >= 0) { invLog[j].alt = invLog[j].alt || []; if (a.s !== invLog[j].s) invLog[j].alt.push({ s: a.s, u: a.u }); invLog.splice(i, 1); } } }
 invLog.sort((a, b) => b.d.localeCompare(a.d));
 // Okuyucuya giden veri: yalnızca sitenin kullandığı alanlar; özet kısaltılır (Özü varsa RSS özeti gönderilmez)
-await writeBulletins({ list: bul.list, sources: config.sources }).catch(e => console.log("  ✗ bülten sayfaları → " + e.message));
+await writeBulletins({ list: bul.list, sources: config.sources, writtenDetailKeys }).catch(e => console.log("  ✗ bülten sayfaları → " + e.message));
 // Yeni sayı çıktıysa bildirim abonelerine haber ver
 if (bul.made && cfg.ntfyTopic) await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: cfg.ntfyTopic, title: "📬 Harman Haftası " + bul.made.n + " çıktı", message: bul.made.satir.slice(0, 3).join("\n"), click: "https://harmanhaber.app/bulten/" + bul.made.n + "/", tags: ["newspaper"] }) }).catch(() => {});
 const slim = stories.map(s => ({ ...s, items: s.items.map(i => { const o = { ...i }; if (o.gist) delete o.summary; else if (o.summary && o.summary.length > 240) o.summary = o.summary.slice(0, 237).replace(/\s+\S*$/, "") + "…"; return o; }) }));

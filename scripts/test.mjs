@@ -1,5 +1,9 @@
 // Kalıcı regresyon testleri: güncellemeden önce çalışır; biri başarısız olursa yayın yapılmaz.
 import assert from "node:assert/strict";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { wordHit, matchTopic, SENSITIVE } from "./topics.mjs";
 import { mergeByGist } from "./cluster.mjs";
 let n = 0; const t = (name, fn) => { fn(); n++; console.log("  ✓ " + name); };
@@ -54,4 +58,45 @@ t("Tek kelimelik konu (İHA) ilgisiz olayları zaman çizelgesine toplamaz", () 
   const kept = coherent(st, "İHA").map(s => s.id);
   assert.deepEqual(kept.sort(), ["a", "b"]);
 });
+// Bülten sayfasını gerçek üreticilerle, yayın klasörüne dokunmadan dene.
+const fixture = await mkdtemp(join(tmpdir(), "harman-bulten-test-"));
+try {
+  for (const dir of ["data", "scripts", "public"]) await mkdir(join(fixture, dir));
+  await writeFile(join(fixture, "data/comparisons.json"), "[]");
+  for (const f of ["static.mjs", "logo-inline.svg"]) await copyFile(new URL(f, import.meta.url), join(fixture, "scripts", f));
+  const { buildStatic, writeBulletins } = await import(pathToFileURL(join(fixture, "scripts/static.mjs")));
+  const date = days => new Date(Date.now() - days * 864e5).toISOString();
+  const detail = (at, u) => ({ t: "Örnek haber", hl: [], at, items: [{ t: "Örnek haber", u, s: "a" }] });
+  const sources = { a: { name: "Yayıncı" } };
+  const u = "https://example.test/yayinci?x=1&y=2";
+  const numberUrl = "https://example.test/rakam";
+  const list = ["fresh", "expired", "missing"].map((key, i) => ({
+    n: i + 1, date: date(0).slice(0, 10), satir: ["Örnek bülten"],
+    maddeler: [{ emoji: "📰", baslik: "Örnek haber", metin: "Bülten metni", n: 1, key, kaynaklar: [{ u, s: "a" }] }],
+    rakam: { sayi: "42", aciklama: "Bir sayı", key, u: i === 2 ? null : numberUrl },
+  }));
+  const writtenDetailKeys = new Set();
+  const args = { stories: [], topics: [], sources, bulletins: list, writtenDetailKeys,
+    prev: { detailPages: { fresh: detail(date(4), u), expired: detail(date(8), numberUrl) } } };
+  await buildStatic(args);
+  await writeBulletins({ list, sources, writtenDetailKeys });
+  const readIssue = n => readFile(join(fixture, "public/bulten", String(n), "index.html"), "utf8");
+  const [fresh, expired, missing] = await Promise.all([1, 2, 3].map(readIssue));
+  t("Bülten yalnız bu derlemede yazılan haber detaylarına bağlanır", () => {
+    assert.deepEqual([...writtenDetailKeys], ["fresh"]);
+    assert.ok(fresh.includes('href="/haber/fresh/">Kim nasıl verdi?</a>'));
+    assert.ok(fresh.includes('href="/haber/fresh/">Haberin kaynakları</a>'));
+    assert.ok(!fresh.includes(numberUrl));
+    assert.ok(!expired.includes("/haber/expired/"));
+    assert.ok(!missing.includes("/haber/missing/"));
+  });
+  t("Bültende detay yoksa yayıncı bağlantıları korunur ve boş bağlantı çıkmaz", () => {
+    assert.ok(expired.includes('href="https://example.test/yayinci?x=1&amp;y=2"'));
+    assert.ok(expired.includes('href="' + numberUrl + '"'));
+    assert.ok(missing.includes('href="https://example.test/yayinci?x=1&amp;y=2"'));
+    assert.ok(!missing.includes('href=""'));
+  });
+} finally {
+  await rm(fixture, { recursive: true, force: true });
+}
 console.log(n + " test geçti.");

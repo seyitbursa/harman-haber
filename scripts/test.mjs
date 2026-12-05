@@ -77,9 +77,44 @@ try {
   }));
   const writtenDetailKeys = new Set();
   const args = { stories: [], topics: [], sources, bulletins: list, writtenDetailKeys,
-    prev: { detailPages: { fresh: detail(date(4), u), expired: detail(date(8), numberUrl) } } };
+    prev: { detailPages: { fresh: detail(date(4), u), expired: detail(date(8), numberUrl) },
+      topicPages: {
+        current: { title: "Mevcut konu", items: [], at: date(1) },
+        expired: { title: "Süresi dolan konu", items: [], at: date(15) },
+      },
+      archive: [{ date: date(16).slice(0, 10), top: [], topics: [
+        { slug: "current", title: "Mevcut konu" },
+        { slug: "expired", title: "Süresi dolan konu", summary: "Özet arşivde kalır." },
+        { slug: "never-written", title: "Dosyası olmayan konu" },
+      ] }],
+    } };
   await buildStatic(args);
   await writeBulletins({ list, sources, writtenDetailKeys });
+  const readPublic = f => readFile(join(fixture, "public", f), "utf8");
+  const [oldDay, about, sitemap, robots] = await Promise.all([
+    readPublic("gundem/" + args.prev.archive[0].date + "/index.html"),
+    readPublic("hakkimizda/index.html"), readPublic("sitemap.xml"), readPublic("robots.txt"),
+  ]);
+  t("Gündem arşivi yalnız yayınlanan konu bağlantılarını gösterir; eski özetleri korur", () => {
+    assert.ok(oldDay.includes('href="/konu/current/"'));
+    assert.ok(oldDay.includes("Özet arşivde kalır."));
+    assert.ok(oldDay.includes("Dosyası olmayan konu"));
+    assert.doesNotMatch(oldDay, /href="\/konu\/(expired|never-written)\//);
+    assert.doesNotMatch(sitemap, /\/konu\/expired\//);
+  });
+  t("Kalıcı Hakkımızda sayfası kendi adresiyle site haritasında bulunur", () => {
+    assert.ok(about.includes('<h1>Harman Haber nedir?</h1>'));
+    assert.ok(about.includes('<link rel="canonical" href="https://harmanhaber.app/hakkimizda/">'));
+    assert.ok(sitemap.includes("<loc>https://harmanhaber.app/hakkimizda/</loc>"));
+    assert.ok(sitemap.includes("<loc>https://harmanhaber.app/</loc></url>"));
+    assert.doesNotMatch(sitemap, /<changefreq>/);
+  });
+  t("Arama tarayıcıları ve site haritası robots.txt üzerinden erişilebilir", () => {
+    assert.match(robots, /User-agent: OAI-SearchBot\nAllow: \//);
+    assert.match(robots, /User-agent: \*\nAllow: \//);
+    assert.match(robots, /Sitemap: https:\/\/harmanhaber\.app\/sitemap\.xml/);
+    assert.doesNotMatch(robots, /GPTBot/);
+  });
   const readIssue = n => readFile(join(fixture, "public/bulten", String(n), "index.html"), "utf8");
   const [fresh, expired, missing] = await Promise.all([1, 2, 3].map(readIssue));
   t("Bülten yalnız bu derlemede yazılan haber detaylarına bağlanır", () => {

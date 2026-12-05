@@ -47,12 +47,28 @@ footer{color:var(--ink-3);font-size:13px;padding:30px 0}
 <main class="w">${body}</main>
 ${comparison ? '<script src="/karsilastir/pilot.js"></script>' : ""}
 <footer class="w"><p><b>Harman Haber</b>: haberin özü, her kaynaktan. 40’a yakın Türk haber kaynağını tek yerde toplar, bir olayı kimin nasıl verdiğini yan yana gösterir.</p>
-<p><a href="/">Ana sayfa</a> · <a href="/bulten/">Harman Haftası</a> · <a href="/gundem/">Gündem arşivi</a> · <a href="/resmi-gazete/">Resmî Gazete özeti</a> · <a href="/karsilastir/">Bir olay, iki manşet</a> · <a href="/rss.xml">RSS</a></p></footer>
+<p><a href="/">Ana sayfa</a> · <a href="/hakkimizda/">Hakkımızda</a> · <a href="/bulten/">Harman Haftası</a> · <a href="/gundem/">Gündem arşivi</a> · <a href="/resmi-gazete/">Resmî Gazete özeti</a> · <a href="/karsilastir/">Bir olay, iki manşet</a> · <a href="/rss.xml">RSS</a></p></footer>
 <script>if (!navigator.webdriver) { const b = document.createElement("script"); b.defer = true; b.src = "https://static.cloudflareinsights.com/beacon.min.js"; b.setAttribute("data-cf-beacon", '{"token": "3eae1e480b86457fa28243ab3d96bec2"}'); document.body.appendChild(b); }</script>
 </body></html>`;
   const dir = new URL("../public" + path, import.meta.url);
   await mkdir(dir, { recursive: true });
   await writeFile(new URL("index.html", dir), html);
+}
+
+async function writeAbout() {
+  const path = "/hakkimizda/";
+  const title = "Harman Haber nedir?";
+  const desc = "Harman Haber, Türkiye gündemindeki haberleri farklı yayınların başlıkları ve orijinal bağlantılarıyla yan yana gösterir.";
+  await page({ path, title: title + " | Harman Haber", desc,
+    body: `<h1>${title}</h1><p>${desc}</p>
+<h2>Haberler nasıl karşılaştırılıyor?</h2><p>Aynı olay hakkında farklı kaynakların yayımladığı başlıklar birlikte gösterilir. Kısa özetler otomatik hazırlanır ve hata içerebilir; ayrıntıları doğrulamak için ilgili yayıncının haberi açılabilir.</p>
+<h2>Nereden başlamalı?</h2><ul class="l">
+<li><a href="/gundem/">Gündem arşivi</a><small>Gün gün Türkiye gündemi ve kaynaklar.</small></li>
+<li><a href="/karsilastir/">Bir olay, iki manşet</a><small>Aynı olay için iki yayıncının özgün başlıkları.</small></li>
+<li><a href="/rakamlar/">Rakamlarla Türkiye</a><small>Enflasyon, işsizlik ve diğer göstergeler, resmî kaynaklarıyla.</small></li>
+<li><a href="/rss.xml">RSS akışı</a><small>Yeni içerikleri bir RSS okuyucusunda takip et.</small></li>
+</ul>`,
+    jsonld: { "@context": "https://schema.org", "@type": "AboutPage", name: title, description: desc, url: SITE + path, inLanguage: "tr" } });
 }
 
 function itemList(items, sources, noTag) {
@@ -64,6 +80,7 @@ function itemList(items, sources, noTag) {
 
 export async function buildStatic({ stories, topics, sources, prev, rg, bulletins = [], writtenDetailKeys = new Set() }) {
   const today = todayTR();
+  await writeAbout();
   const editions = JSON.parse(await readFile(new URL("../data/comparisons.json", import.meta.url), "utf8"))
     .sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
   const comparisonPath = e => "/karsilastir/" + e.slug + "/";
@@ -130,7 +147,7 @@ ${groups.filter(([, l]) => l.length).map(([g, l]) => `<div class="card"><b>${GL[
     const title = `${trDate(a.date)} gündemi: günün en çok konuşulan haberleri | Harman Haber`;
     const desc = `${trDate(a.date)} gündeminde en çok kaynağın verdiği haberler: ${a.top.slice(0, 3).map(x => x.t).join("; ")}.`;
     const body = `<p class="muted">Günlük gündem</p><h1>${trDate(a.date)} gündemi</h1>
-${a.topics.length ? `<h2>Günün konuları</h2>${a.topics.map(t => `<div class="card"><a href="/konu/${esc(t.slug)}/"><b>${esc(t.title)}</b></a>${t.summary ? `<p>${esc(t.summary)}</p>` : ""}</div>`).join("")}` : ""}
+${a.topics.length ? `<h2>Günün konuları</h2>${a.topics.map(t => `<div class="card">${Object.hasOwn(topicPages, t.slug) ? `<a href="/konu/${esc(t.slug)}/"><b>${esc(t.title)}</b></a>` : `<b>${esc(t.title)}</b>`}${t.summary ? `<p>${esc(t.summary)}</p>` : ""}</div>`).join("")}` : ""}
 ${editions.some(e => e.day === a.date) ? "<h2>Bir olay, iki manşet</h2>" + editionList(editions.filter(e => e.day === a.date), "arsiv") : ""}
 <h2>En çok kaynağın verdiği haberler</h2><div class="card"><ul class="l">${a.top.map(x => `<li><a href="${esc(x.u)}" rel="nofollow noopener" target="_blank">${esc(x.t)}</a><small>${x.n} kaynak verdi · ${esc(sources[x.s]?.name || x.s)}${x.g ? " · Özü: " + esc(x.g) : ""}</small></li>`).join("")}</ul></div>
 <p><a class="cta" href="/">Canlı gündemi aç</a></p>`;
@@ -199,18 +216,18 @@ ${rgArchive.length > 1 ? `<h2>Önceki sayılar</h2><div class="card"><ul class="
     jsonld: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Bugünkü Resmî Gazete özeti", url: `${SITE}/resmi-gazete/` } });
 
   // Site haritası, robots.txt, RSS
-  const urls = [[`${SITE}/`, new Date().toISOString(), "always"], [`${SITE}/gundem/`, new Date().toISOString(), "daily"],
-    [SITE + "/karsilastir/", editions[0]?.published || today, "daily"],
+  const urls = [[`${SITE}/`], [`${SITE}/hakkimizda/`], [`${SITE}/gundem/`],
+    [SITE + "/karsilastir/", editions[0]?.published],
     ...editions.map(e => [SITE + comparisonPath(e), e.published, "monthly"]),
     ...archive.map(a => [`${SITE}/gundem/${a.date}/`, a.date, a.date === today ? "hourly" : "never"]),
     ...Object.entries(topicPages).map(([slug, p]) => [`${SITE}/konu/${slug}/`, p.at, "hourly"]),
-    [`${SITE}/rakamlar/`, new Date().toISOString(), "daily"],
+    [`${SITE}/rakamlar/`],
     ...Object.entries(detailPages).map(([k, d]) => [`${SITE}/haber/${k}/`, d.at, "hourly"]),
     ...(bulletins.length ? [[`${SITE}/bulten/`, bulletins[0].date, "weekly"], ...bulletins.map(b => [`${SITE}/bulten/${b.n}/`, b.date, "never"])] : []),
     ...(rgArchive.length ? [[`${SITE}/resmi-gazete/`, rgArchive[0].date, "daily"]] : []),
     ...rgArchive.map(x => [`${SITE}/resmi-gazete/${x.date}/`, x.date, "never"])];
-  await writeFile(new URL("../public/sitemap.xml", import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d, f]) => `<url><loc>${u}</loc><lastmod>${new Date(d).toISOString()}</lastmod><changefreq>${f}</changefreq></url>`).join("\n")}\n</urlset>\n`);
-  await writeFile(new URL("../public/robots.txt", import.meta.url), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+  await writeFile(new URL("../public/sitemap.xml", import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `<url><loc>${esc(u)}</loc>${d ? `<lastmod>${new Date(d).toISOString()}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
+  await writeFile(new URL("../public/robots.txt", import.meta.url), `User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   const rssItems = [...archive.slice(0, 10).map(a => ({ t: `${trDate(a.date)} gündemi`, u: `${SITE}/gundem/${a.date}/`, d: a.date + "T08:00:00+03:00", s: a.top.slice(0, 5).map(x => x.t).join(" · ") })),
     ...Object.entries(topicPages).map(([slug, p]) => ({ t: p.title, u: `${SITE}/konu/${slug}/`, d: p.at, s: p.summary || "" })),
     ...bulletins.slice(0, 5).map(b => ({ t: `Harman Haftası ${b.n}`, u: `${SITE}/bulten/${b.n}/`, d: b.date + "T09:00:00+03:00", s: b.satir.join(" · ") })),

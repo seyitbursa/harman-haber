@@ -134,4 +134,65 @@ try {
 } finally {
   await rm(fixture, { recursive: true, force: true });
 }
+// Internet gündemi: tarayıcıda çalışan gerçek eşleştiriciyi, DOM olmadan aynı kaynak kodundan test et.
+{
+  const {runInNewContext}=await import("node:vm");
+  const html=await readFile(new URL("../public/index.html",import.meta.url),"utf8");
+  const net=html.split("// @@INTERNET_MATCH\n")[1].split("// @@INTERNET_MATCH_END")[0];
+  const fold=html.match(/^const norm = .*$/m)[0]+"\n"+html.match(/^const fold = .*$/m)[0];
+  const {netProfile,netNews,netCatalog,netEvidence,crossHits}=runInNewContext(fold+"\n"+net+"\n;({netProfile,netNews,netCatalog,netEvidence,crossHits})");
+  const profile=(name,source="y")=>netProfile({name},source);
+  t("YouTube: tek başına NASIL genel haberler ile eşleşmez",()=>assert.equal(profile("NASIL"),null));
+  t("YouTube: Minecraft videosu ölüm ve askerî haberlerle eşleşmez",()=>{
+    assert.equal(netEvidence(profile("0 Yaşından 100 Yaşına: Hayat Simülatörü (Minecraft)"),"Bekir Bozdağ'a veda | Cumhurbaşkanı Erdoğan gözyaşlarını tutamadı"),0);
+    assert.equal(netEvidence(profile("Minecraft'ta SU ALTINDA BİR TRANSFORMER BULDUK!"),"Mavi Vatan için KILIÇ mesaisi... Su altında sürü halinde görev yapacak"),0);
+  });
+  t("YouTube: aynı seriden olsa da çekim, başka bir GTA 6 haberiyle eşleşmez",()=>{
+    assert.equal(netEvidence(profile("GTA 6 DA 24 SAAT SÜPERMARKETTE KALDIM - GTA 6"),"GTA 6’da hareketsiz güvercin hatası gündem oldu"),0);
+  });
+  t("YouTube: Avengers fragmanı kalır, Simpsons fragmanı elenir",()=>{
+    const q=profile("Avengers Doomsday Yeni Sahneler Ve Tanıtım Fragmanları İnceleme! THOR VS FANTASTİK DÖRTLÜ");
+    assert.equal(netEvidence(q,"Avengers: Doomsday yeni fragmanı yayınlandı"),4);
+    assert.equal(netEvidence(q,"The Simpsons 20 Yıl Sonra Beyaz Perdeye Dönüyor: İlk Fragman Marvel’ı Tiye Aldı!"),0);
+  });
+  t("YouTube: aynı haberin özeti kısaltılmış fragman ismini doğrulayabilir",()=>{
+    const q=profile("Godzilla x Kong: Supernova | Official Teaser Trailer");
+    const st={date:"2026-12-09",items:[{title:"Yeni Godzilla x Kong filminden beklenen fragman geldi",gist:"Godzilla x Kong: Supernova filminden ilk resmi fragman yayınlandı."}]};
+    assert.equal(netNews(q,netCatalog([st],"y",new Set()))[0]?.item.title,st.items[0].title);
+    assert.equal(netNews(q,netCatalog([{...st,items:[{...st.items[0],gist:"Godzilla x Kong serisinin eski filmi yayınlandı."}]}],"y",new Set())).length,0);
+    assert.equal(netNews(q,netCatalog([{...st,items:[{...st.items[0],gist:""},{title:"Başka filmin haberi",gist:st.items[0].gist}]}],"y",new Set())).length,0);
+  });
+  t("İnternet gündemi: görünür eşleşen başlık gösterilir; kapalı kaynak gösterilmez",()=>{
+    const st={date:"2026-12-09",items:[{title:"Bir başka başlık",source:"a"},{title:"Yeni AYM başkanı Muhterem İnce'den açıklama",source:"b"}]};
+    const q=profile("Muhterem İnce","x");
+    assert.equal(netNews(q,netCatalog([st],"x",new Set()))[0]?.item.source,"b");
+    assert.equal(netNews(q,netCatalog([st],"x",new Set(["b"]))).length,0);
+  });
+  t("İnternet gündemi: Beyoğluspor ≠ Reha Beyoğlu; Okan ve hükûmet belirsizdir",()=>{
+    assert.equal(profile("Okan","x"),null); assert.equal(profile("hükûmet","g"),null);
+    assert.equal(netEvidence(profile("Beyoğluspor","w"),"Reha Beyoğlu pencereden atladı"),0);
+    assert.equal(netEvidence(profile("Necati Akpınar","w"),"Necati Akpınar için uğurlama töreni düzenlendi"),4);
+  });
+  t("İnternet gündemi: yıl korunur, Google'dan gelen ilişkisiz haber elenir",()=>{
+    const q=profile("2027 pasaport ücretleri","g");
+    assert.ok(netEvidence(q,"Pasaport ücretleri yeni tutar listesi 2027"));
+    assert.equal(netEvidence(q,"Pasaport ücretleri yeni tutar listesi 2026"),0);
+    assert.equal(netEvidence(profile("meteoroloji ankara","g"),"Ankara’da yarın okullar tatil mi?"),0);
+  });
+  t("İnternet gündemi: Türkçe ekler ve birleşik etiketler çalışır",()=>{
+    assert.ok(netEvidence(profile("#AsgariÜcret","x"),"Asgari ücrette ikinci toplantının tarihi belli oldu"));
+    assert.equal(netEvidence(profile("Bekir Bozdağ","w"),"Bekir Bozdağ'a veda"),4);
+    assert.ok(netEvidence(profile("msb","g"),"Milli Savunma Bakanlığının bütçesi görüşüldü"));
+  });
+  t("Spotify: şarkı ve sanatçı aynı başlıkta olmalı, tekil kelime yeterli değil",()=>{
+    const q=netProfile({name:"Emir Can İğrek – Geçmiş Geçmişte",artist:"Emir Can İğrek",trackName:"Geçmiş Geçmişte"},"s");
+    assert.equal(netEvidence(q,"Adele ve Amy Winehouse’un okulunda soruşturma"),0);
+    assert.equal(netEvidence(q,"Emir Can İğrek: Geçmiş Geçmişte şarkısını yayımladı"),4);
+    assert.equal(netEvidence(q,"Geçmiş Geçmişte şarkısını başka sanatçı yayımladı"),0);
+  });
+  t("İnternet gündemi: başka listede rozeti yalnız iki yönlü sağlam eşleşmede gelir",()=>{
+    const title={name:"Necati Akpınar"}, lists={x:[title],w:[{name:"Necati Akpınar"}],g:[{name:"Necati Yıldız"}]};
+    assert.equal(crossHits(title,netProfile(title,"x"),lists,"x").join(","),"Vikipedi");
+  });
+}
 console.log(n + " test geçti.");

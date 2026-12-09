@@ -3556,22 +3556,116 @@ function netLists(){
   const g = (data.gtrends?.items || []).map(t => ({ name: t.name, sub: t.traffic ? t.traffic.replace("+", "") + "+ arama" : "", href: "https://www.google.com/search?q=" + encodeURIComponent(t.name), gnews: t.news || [] }));
   const w = (data.wtop?.items || []).map(t => ({ name: t.name, sub: t.views.toLocaleString("tr-TR") + " okunma" + (t.desc ? " · " + t.desc : ""), href: t.url }));
 const chTxt = c => c === "NEW" ? "🆕 yeni girdi" : /^\+/.test(c) ? "▲ " + c.slice(1) + " sıra yükseldi" : /^-/.test(c) ? "▼ " + c.slice(1) + " sıra düştü" : c === "=" ? "sırası değişmedi" : (c ? c : "");
-  const s = (data.spot?.items || []).map(t => ({ name: t.artist + " – " + t.title, sub: [chTxt(t.ch), t.streams ? t.streams.toLocaleString("tr-TR") + " dinlenme" : ""].filter(Boolean).join(" · "), href: t.url || "https://open.spotify.com/search/" + encodeURIComponent(t.artist + " " + t.title), music: true, hot: t.ch === "NEW" || /^\+([3-9]|\d\d)/.test(t.ch) }));
+  const s = (data.spot?.items || []).map(t => ({ name: t.artist + " – " + t.title, sub: [chTxt(t.ch), t.streams ? t.streams.toLocaleString("tr-TR") + " dinlenme" : ""].filter(Boolean).join(" · "), href: t.url || "https://open.spotify.com/search/" + encodeURIComponent(t.artist + " " + t.title), artist: t.artist, trackName: t.title, music: true, hot: t.ch === "NEW" || /^\+([3-9]|\d\d)/.test(t.ch) }));
   const y = (data.yttr?.items || []).map(t => ({ name: t.title, sub: chTxt(t.ch), href: "https://youtu.be/" + t.id, thumb: "https://i.ytimg.com/vi/" + t.id + "/mqdefault.jpg", music: true, hot: t.ch === "NEW" }));
   return { x, g, w, s, y };
 }
-// Aynı konunun başka listelerde de geçip geçmediği (ör. bir kişi hem X’te hem Google’da hem Vikipedi’de)
-function netKey(name){ return trendWords(name).filter(w => !/^\d+$/.test(w)); }
-function crossHits(name, lists, self){
-  const k = netKey(name); if (!k.length) return [];
-  const out = [];
-  [["x","X"],["g","Google"],["w","Vikipedi"],["s","Spotify"],["y","YouTube"]].forEach(([id, lab]) => {
+// @@INTERNET_MATCH
+// Eşleşme tek bir haber başlığına dayanır. Bir olay kümesinin farklı kaynaklarından
+// veya özetlerinden kelime toplanmaz, sonuçta eşleşen kaynak başlığı gösterilir.
+const NET_STOP = new Set(("ve ile bir bu su o bu icin gibi ile olan olarak cok daha da de mi mu ne nasil neden yeni eski son ilk ikinci final " +
+  "bugun yarin dun hafta dakika saat yili yil yilda yillar video videosu tv official resmi full bolum canli izle shorts " +
+  "turkce dublaj bolumunde haber haberi aciklama acikladi belli oldu geldi geliyor yayinlandi cikti speaker " +
+  "fragman fragmani fragmanlar fragmanlari fragmanlarin trailer teaser tanitim tanitimi inceleme incelemesi session acoustic remix audio feat " +
+  "the a an and in on of with without vs by for from to three turkiye").split(" "));
+const NET_SUFFIX = new Set("i u a e da de ta te dan den tan ten in un nin nun na ne ni nu ya ye yi yu la le yla yle lar ler lari leri larin lerin larda lerde lardan lerden inda unda ina una ini unu ndan nden dir dur".split(" "));
+const NET_ALIASES = new Map([["msb","milli savunma bakanligi"],["aym","anayasa mahkemesi"],["tbmm","turkiye buyuk millet meclisi"],["tcmb","turkiye cumhuriyet merkez bankasi"],["tuik","turkiye istatistik kurumu"]]);
+const NET_SINGLE = new Set(["yargitay","aek",...NET_ALIASES.keys()]);
+const NET_TRAILER = /\b(fragman\w*|trailer|teaser|in theaters)\b/;
+const NET_FILM = /\b(fragman\w*|trailer|teaser|vizyon\w*|sinemalar\w*)\b/;
+const NET_MUSIC = /\b(sarki\w*|klip\w*|album\w*|tekli\w*|single)\b/;
+const netFold = value => fold(String(value || "").normalize("NFKC")).normalize("NFD").replace(/\p{M}/gu, "");
+function netTokens(value){
+  const split = String(value || "").replace(/['’‘][\p{L}]+/gu,"")
+    .replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu,"$1 $2").replace(/([\p{L}])(\d)|(\d)([\p{L}])/gu,(_,a,b,c,d)=>a ? a+" "+b : c+" "+d);
+  return netFold(split).split(/[^a-z0-9]+/).filter(Boolean);
+}
+function netTerms(words){ return words.filter(w => !NET_STOP.has(w) && (w.length >= 2 || /^\d+$/.test(w))); }
+function netWord(query, value){
+  return query === value || (query.length >= 3 && !/^\d+$/.test(query) && value.startsWith(query) && NET_SUFFIX.has(value.slice(query.length)));
+}
+function netPhrase(query, words){
+  return query.length > 0 && words.some((_,i)=>query.every((q,j)=>words[i+j] && netWord(q,words[i+j])));
+}
+function netAll(query, words){ return [...new Set(query)].every(q=>words.some(w=>netWord(q,w))); }
+function netProfile(t, source){
+  if (!t?.name) return null;
+  if (source === "s"){
+    const artist = netTerms(netTokens(t.artist)), track = netTerms(netTokens((t.trackName || "").replace(/\s*\(w\/[^)]*\)/gi,"")));
+    return artist.length && track.length ? {kind:"song",artist,track} : null;
+  }
+  if (source === "y"){
+    const trailer = NET_TRAILER.test(netFold(t.name));
+    const segments = t.name.replace(/\((?:acoustic|official|remix|audio|lyric)[^)]*\)/gi,"").split(/\s*\|\s*|\s+[-–—]\s+/);
+    for (const segment of segments){
+      const w = netTokens(segment);
+      if (/^(?:hbo\s|max\b|prime\s+video|netflix\b|official\b)/i.test(segment.trim())) continue;
+      const marker = trailer ? w.findIndex((x,i)=>i>=2 && (NET_TRAILER.test(x)||x==="yeni")) : -1;
+      const core = netTerms(marker < 0 ? w : w.slice(0,marker));
+      if (new Set(core.filter(x=>!/^\d+$/.test(x))).size < 2) continue;
+      return {kind:trailer?"trailer":"video",words:core};
+    }
+    return null;
+  }
+  const title = source === "w" ? t.name.replace(/\s*\([^)]*\)\s*$/,"") : t.name;
+  const words = netTerms(netTokens(title));
+  const single = words.length === 1 && NET_SINGLE.has(words[0]);
+  return new Set(words.filter(x=>!/^\d+$/.test(x))).size >= 2 ||
+    (words.some(x=>/^\d+$/.test(x)) && words.some(x=>/^[a-z]{2,}$/.test(x))) || single ? {kind:"general",words} : null;
+}
+function netEvidence(profile, text, tokens = netTokens(text), detailWords = []){
+  if (!profile) return 0;
+  const words = netTerms(tokens);
+  if (profile.kind === "song"){
+    const both = netPhrase(profile.artist,words) && netPhrase(profile.track,words);
+    return both && NET_MUSIC.test(netFold(text)) ? 4 : 0;
+  }
+  const q = profile.words;
+  const phrase = netPhrase(q,words);
+  if (profile.kind === "trailer"){
+    if (!NET_FILM.test(netFold(text))) return 0;
+    if (phrase) return 4;
+    // Başlık film adını kısaltmışsa, yalnız aynı kaynağın özeti tam yapımı
+    // doğrulayabilir. Başlıktaki ilk iki ana ad yine bitişik aranır.
+    return q.length >= 3 && netPhrase(q.slice(0,2),words) && netPhrase(q,detailWords) ? 3 : 0;
+  }
+  if (profile.kind === "video") return phrase ? 4 : 0;
+  if (phrase) return q.length === 1 ? 2 : 4;
+  if (q.length === 1 && NET_ALIASES.has(q[0]) && netPhrase(netTerms(netTokens(NET_ALIASES.get(q[0]))),words)) return 3;
+  // Sıra farklı olabilir (ör. “2027 pasaport ücretleri”); en az üç unsur
+  // aynı başlıkta ayrı ayrı görülmeli. İki sözcüklü adlar bitişik aranır.
+  return q.length >= 3 && netAll(q,words) ? 3 : 0;
+}
+function netCatalog(stories, source, blockedSources){
+  return stories.map(story=>({story,items:story.items.filter(item=>!blockedSources.has(item.source))
+    .map(item=>({item,words:netTokens(item.title),detailWords:source === "y" ? netTerms(netTokens(item.gist || item.summary)) : []}))}));
+}
+function netNews(profile, catalog){
+  if (!profile) return [];
+  return catalog.map(({story, items}) => {
+    let best = null;
+    for (const {item, words, detailWords} of items){
+      const score = netEvidence(profile,item.title,words,detailWords);
+      if (score && (!best || score>best.score)) best={item,score,date:story.date || ""};
+    }
+    return best;
+  }).filter(Boolean).sort((a,b)=>b.score-a.score || b.date.localeCompare(a.date)).slice(0,8);
+}
+function crossHits(t, profile, lists, self){
+  if (!profile || profile.kind === "song" || profile.words.length < 2) return [];
+  const out=[];
+  [["x","X"],["g","Google"],["w","Vikipedi"],["s","Spotify"],["y","YouTube"]].forEach(([id,lab])=>{
     if (id === self || !lists[id]) return;
-    const hit = lists[id].some(o => { const k2 = netKey(o.name); if (!k2.length) return false; const common = k.filter(a => k2.some(b => a.slice(0, 6) === b.slice(0, 6))).length; return common >= Math.min(2, k.length, k2.length); });
-    if (hit) out.push(lab);
+    // Kısa, belirsiz veya tek yönlü örtüşmeleri rozet olarak da göstermeyelim.
+    if (lists[id].some(other=>{
+      const p=netProfile(other,id);
+      return p?.kind !== "song" && p?.words?.length >= 2 &&
+        netEvidence(profile,other.name) && netEvidence(p,t.name);
+    })) out.push(lab);
   });
   return out;
 }
+// @@INTERNET_MATCH_END
 function renderNetTab(){
   const top = $("#top"), feed = $("#feed");
   feed.classList.remove("skel"); feed.textContent = ""; $("#feedHead").hidden = true;
@@ -3595,6 +3689,7 @@ function renderNetTab(){
   top.appendChild(tabs);
   requestAnimationFrame(() => { const on = tabs.querySelector(".on"); if (on) tabs.scrollLeft = on.offsetLeft - 16; });
   const hdr = document.querySelector("header"); if (hdr) document.documentElement.style.setProperty("--hdr", hdr.getBoundingClientRect().height + "px");
+  const catalog = netCatalog(data.stories || [],netSrc,off);
   const box = el("div","xt"); let withNews = 0;
   lists[netSrc].forEach((t, i) => {
     const row = el("div","xt-row"), h = el("div","xt-h");
@@ -3604,19 +3699,20 @@ function renderNetTab(){
     if (t.thumb){ const im = img(t.thumb, "xt-th"); h.insertBefore(im, a); }
     if (t.hot) h.appendChild(el("span","xt-hot", "🔥"));
     row.appendChild(h);
-    const sub = el("p","xt-sub", t.sub || ""); const cross = crossHits(t.name, lists, netSrc);
+    const sub = el("p","xt-sub", t.sub || ""); const profile = netProfile(t, netSrc), cross = crossHits(t, profile, lists, netSrc);
     const EK = {"X":"’te de", "Google":"’da da", "Vikipedi":"’de de", "Spotify":"’da da", "YouTube":"’da da"};
     if (cross.length) sub.prepend(el("span","xt-cross", "🔥 " + cross.join(" ve ") + EK[cross[cross.length - 1]]), t.sub ? " · " : "");
     if (t.sub || cross.length) row.appendChild(sub);
-    const news = trendNews(t.name);
+    const news = netNews(profile,catalog);
+    const external = !news.length && (t.gnews || []).find(n=>n.url && netEvidence(profile,n.title));
     if (news.length){
       withNews++;
       const ul = el("ul","xt-news"), open = netOpen.has(netSrc + t.name);
-      news.slice(0, open ? 8 : 2).forEach(s => { const it = s.items[0], li = el("li"); li.appendChild(mono(it.source)); li.appendChild(link(it.title, it.url)); ul.appendChild(li); });
+      news.slice(0, open ? 8 : 2).forEach(({item:it}) => { const li = el("li"); li.appendChild(mono(it.source)); li.appendChild(link(it.title, it.url)); ul.appendChild(li); });
       row.appendChild(ul);
       if (news.length > 2){ const mb = el("button","xt-more", open ? "Daha az göster" : "İlgili " + news.length + " haberin tümü"); mb.type = "button"; mb.onclick = () => { open ? netOpen.delete(netSrc + t.name) : netOpen.add(netSrc + t.name); render(); }; row.appendChild(mb); }
-    } else if (t.gnews?.length){
-      const ul = el("ul","xt-news"); t.gnews.slice(0, 1).forEach(n => { const li = el("li"); const s0 = el("span","mono", "G"); s0.style.background = "#4285F4"; li.append(s0); const ln = el("a", null, n.title + " (" + n.source + ")"); ln.href = n.url; ln.target = "_blank"; ln.rel = "noopener"; li.appendChild(ln); ul.appendChild(li); }); row.appendChild(ul);
+    } else if (external){
+      const ul = el("ul","xt-news"); [external].forEach(n => { const li = el("li"); const s0 = el("span","mono", "G"); s0.style.background = "#4285F4"; li.append(s0); const ln = el("a", null, n.title + " (" + n.source + ")"); ln.href = n.url; ln.target = "_blank"; ln.rel = "noopener"; li.appendChild(ln); ul.appendChild(li); }); row.appendChild(ul);
     } else if (!t.music) row.appendChild(el("p","xt-none","Sitede ilgili haber yok"));
     box.appendChild(row);
   });

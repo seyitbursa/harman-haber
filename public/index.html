@@ -3868,8 +3868,13 @@ function checkChip(story){
 
 // ---- Sırada ne var? (resmî takvim) ----
 function icsHref(e){
-  const d = e.tarih.replace(/-/g, ""), t = (e.saat || "09:00").replace(":", "") + "00";
-  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Harman Haber//TR","BEGIN:VEVENT","UID:" + e.id + "@harmanhaber.app","DTSTART;TZID=Europe/Istanbul:" + d + "T" + t, e.saat ? "DURATION:PT30M" : "DURATION:PT1H","SUMMARY:" + e.baslik,"DESCRIPTION:Kaynak: " + e.kaynak + " " + e.url,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const d = e.tarih.replace(/-/g, "");
+  // A verified date with no verified time is a calendar-day marker, not a 09:00 appointment.
+  const when = e.saat
+    ? ["DTSTART;TZID=Europe/Istanbul:" + d + "T" + e.saat.replace(":", "") + "00", "DURATION:PT30M"]
+    : ["DTSTART;VALUE=DATE:" + d];
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Harman Haber//TR","BEGIN:VEVENT","UID:" + e.id + "@harmanhaber.app","DTSTAMP:" + stamp,...when,"SUMMARY:" + e.baslik,"DESCRIPTION:Kaynak: " + e.kaynak + " " + e.url,"END:VEVENT","END:VCALENDAR"].join("\r\n");
   return "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
 }
 function nextEvents(words){

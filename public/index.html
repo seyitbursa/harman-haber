@@ -214,6 +214,13 @@ a{color:inherit} button,select,input{font:inherit;color:inherit}
 .mod-h small{color:var(--ink-3);font-size:calc(12px*var(--fs,1))}
 .feed .feed-mod{margin:0;border-radius:0;box-shadow:none;background:var(--paper);border-top:1px solid var(--line);padding:16px}
 .feed .feed-mod .xnews{background:var(--surface)}
+.book-list{list-style:none;margin:0;padding:0}
+.book-list li{display:grid;gap:3px;padding:9px 0;border-bottom:1px solid var(--line)}
+.book-title{font-size:.91rem;font-weight:650;overflow-wrap:anywhere}
+.book-author,.book-note{font-size:.76rem;color:var(--muted)}
+.book-ranks{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:.76rem}
+.book-ranks a,.book-note a{text-decoration:underline;text-underline-offset:2px;padding-block:3px}
+.book-note{line-height:1.5;margin:9px 0 0}
 .xlist{list-style:none;margin:0;padding:0;counter-reset:x}
 .xlist li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);counter-increment:x;min-width:0}
 .xlist li:first-child{border-top:0}
@@ -1642,7 +1649,9 @@ function render(){
   $("#feedHead").hidden = view === "yerel" && !city;
 
   const feed = $("#feed"); feed.classList.remove("skel"); feed.textContent = "";
+  const bookMod = front && cat === "all" && !asideHidden().has("books") ? booksModule(true) : null;
   if (!rest.length){
+    if (bookMod) feed.appendChild(bookMod);
     feed.appendChild(emptyState(q, list.length));
   } else {
     let lastGroup = null, n = 0;
@@ -1654,8 +1663,10 @@ function render(){
       feed.appendChild(row(s));
       n++;
       if (n === 6 && xMod) feed.appendChild(xMod);
+      if (n === 10 && bookMod) feed.appendChild(bookMod);
       if (n === 14 && ytMod) feed.appendChild(ytMod);
     });
+    if (bookMod && n < 10) feed.appendChild(bookMod);
     if (rest.length > shown){
       const more = el("button","more","Daha fazla göster"); more.type = "button";
       more.onclick = () => { shown += PAGE; render(); };
@@ -1859,7 +1870,42 @@ function xModule(inFeed){
   m.appendChild(f);
   return m;
 }
-const asideLabels = {weather:"Hava durumu", prayer:"Namaz vakitleri", quake:"Son depremler", x:"X gündemi", yt:"YouTube", topics:"Gündemde"};
+function booksModule(inFeed){
+  const shelf = data.books;
+  if (!shelf?.items?.length) return null;
+  const box = el("section","mod books-card" + (inFeed ? " feed-mod" : ""));
+  box.setAttribute("aria-label","Kitap Gündemi");
+  const head = el("div","mod-h");
+  const observed = shelf.sources.map(s => s.observedAt).sort().at(-1);
+  const checked = new Date(observed).toLocaleDateString("tr-TR",{day:"numeric",month:"long",timeZone:"Europe/Istanbul"});
+  head.append(el("h3",null,"Kitap Gündemi"),el("small",null,(shelf.stale ? "Son liste · " : "") + checked));
+  const list = el("ul","book-list"), byId = new Map(shelf.sources.map(s => [s.id,s]));
+  const go = (label,href) => {
+    const a = el("a",null,label);
+    a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
+    return a;
+  };
+  for (const book of shelf.items.slice(0,5)){
+    const item = el("li");
+    item.appendChild(el("strong","book-title",book.title));
+    if (book.author) item.appendChild(el("span","book-author",book.author));
+    const ranks = el("div","book-ranks");
+    for (const row of book.ranks){
+      const source = byId.get(row.source);
+      if (!source) continue;
+      const movement = row.movement === "new" ? " · İlk 20’ye girdi" : row.movement > 0 ? " · " + row.movement + " sıra yükseldi" : "";
+      const a = go(source.name + " #" + row.rank + movement,row.url);
+      a.setAttribute("aria-label",book.title + " · " + a.textContent);
+      a.onclick = () => track("kitap:kaynak");
+      ranks.appendChild(a);
+    }
+    item.appendChild(ranks); list.appendChild(item);
+  }
+  const note = el("p","book-note","Haftalık mağaza listeleri, Türkiye geneli satış sırası değildir. ");
+  shelf.sources.forEach((source,i) => { if (i) note.append(" · "); note.appendChild(go(source.name + " listesi",source.url)); });
+  box.append(head,list,note); return box;
+}
+const asideLabels = {books:"Kitap Gündemi",weather:"Hava durumu", prayer:"Namaz vakitleri", quake:"Son depremler", x:"X gündemi", yt:"YouTube", topics:"Gündemde"};
 function asideHidden(){ return new Set(store.get("hh-aside-hidden", [])); }
 function renderAsideOptions(){
   const box = $("#asideOptions"), hidden = asideHidden(); box.replaceChildren();
@@ -1867,7 +1913,7 @@ function renderAsideOptions(){
     const row = el("label"), cb = el("input"); cb.type = "checkbox"; cb.checked = !hidden.has(id);
     cb.onchange = () => {
       if (cb.checked) hidden.delete(id); else hidden.add(id);
-      store.set("hh-aside-hidden",[...hidden]); renderAside();
+      store.set("hh-aside-hidden",[...hidden]); if (id === "books") render(); else renderAside();
     };
     row.append(cb,label); box.appendChild(row);
   }
@@ -1877,6 +1923,7 @@ function renderAside(){
   const hidden = asideHidden();
   const add = (id,make) => { if (!hidden.has(id)){ const node = make(); if (node) a.appendChild(node); } };
   if (view !== "yerel"){ add("weather",weatherModule); add("prayer",prayerModule); add("quake",quakeModule); }
+  if (view === "feed" && cat === "all" && !query()) add("books",() => booksModule(false));
   add("x",() => xModule(false)); add("yt",ytAsideModule);
   if (view === "feed" && !hidden.has("topics")){ const t = topicsRow(); if (t){ const m = el("section","mod"); const h = el("div","mod-h"); h.appendChild(el("h3",null,"Gündemde")); m.appendChild(h); t.querySelector(".lbl").remove(); t.style.margin = "6px 0 0"; m.appendChild(t); a.appendChild(m); } }
 }

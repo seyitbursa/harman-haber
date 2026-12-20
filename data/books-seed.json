@@ -1,0 +1,298 @@
+{
+  "kitapyurdu": {
+    "current": {
+      "week": "2026-12-14",
+      "observedAt": "2026-12-20T10:20:49.262Z",
+      "rows": [
+        {
+          "id": "758777",
+          "rank": 1,
+          "title": "Portakal ve Ekmek Bıçağı",
+          "author": "Cheong Ye",
+          "url": "https://www.kitapyurdu.com/kitap/portakal-ve-ekmek-bicagi/758777.html"
+        },
+        {
+          "id": "363597",
+          "rank": 2,
+          "title": "Algernon'a Çiçekler",
+          "author": "Daniel Keyes",
+          "url": "https://www.kitapyurdu.com/kitap/algernona-cicekler/363597.html"
+        },
+        {
+          "id": "776403",
+          "rank": 3,
+          "title": "Görmediğime İnanmam & Tesadüf 1. Cilt",
+          "author": "Mehmet Yıldız",
+          "url": "https://www.kitapyurdu.com/kitap/gormedigime-inanmam-tesaduf-1-cilt/776403.html"
+        },
+        {
+          "id": "774668",
+          "rank": 4,
+          "title": "Kervankıran",
+          "author": "Zülfü Livaneli",
+          "url": "https://www.kitapyurdu.com/kitap/kervankiran/774668.html"
+        },
+        {
+          "id": "643859",
+          "rank": 5,
+          "title": "Taş Kağıt Makas",
+          "author": "Alice Feeney",
+          "url": "https://www.kitapyurdu.com/kitap/tas-kagit-makas/643859.html"
+        },
+        {
+          "id": "541590",
+          "rank": 6,
+          "title": "Saç Örgüsü",
+          "author": "Laetitia Colombani",
+          "url": "https://www.kitapyurdu.com/kitap/sac-orgusu/541590.html"
+        },
+        {
+          "id": "767268",
+          "rank": 7,
+          "title": "Roma'nın Beş Günü",
+          "author": "Ahmet Ümit",
+          "url": "https://www.kitapyurdu.com/kitap/romanin-bes-gunu/767268.html"
+        },
+        {
+          "id": "768919",
+          "rank": 8,
+          "title": "Dicle'nin Sandalı",
+          "author": "Prof. Dr. Nazan Bekiroğlu",
+          "url": "https://www.kitapyurdu.com/kitap/diclenin-sandali/768919.html"
+        },
+        {
+          "id": "771714",
+          "rank": 9,
+          "title": "Başka Türlü Büyüseydim",
+          "author": "Doç. Dr. Saniye Bencik Kangal",
+          "url": "https://www.kitapyurdu.com/kitap/baska-turlu-buyuseydim/771714.html"
+        },
+        {
+          "id": "393974",
+          "rank": 10,
+          "title": "Yaşamak",
+          "author": "Yu Hua",
+          "url": "https://www.kitapyurdu.com/kitap/yasamak/393974.html"
+        },
+        {
+          "id": "755129",
+          "rank": 11,
+          "title": "Muhabbet",
+          "author": "Virginia Evans",
+          "url": "https://www.kitapyurdu.com/kitap/muhabbet/755129.html"
+        },
+        {
+          "id": "625051",
+          "rank": 12,
+          "title": "Butimar",
+          "author": "Kaan Murat Yanık",
+          "url": "https://www.kitapyurdu.com/kitap/butimar/625051.html"
+        },
+        {
+          "id": "776057",
+          "rank": 13,
+          "title": "Balıkların Rüyası",
+          "author": "Mert Arık",
+          "url": "https://www.kitapyurdu.com/kitap/baliklarin-ruyasi/776057.html"
+        },
+        {
+          "id": "732461",
+          "rank": 14,
+          "title": "Altı Harfli Bir Tatlı",
+          "author": "Şermin Yaşar",
+          "url": "https://www.kitapyurdu.com/kitap/alti-harfli-bir-tatli/732461.html"
+        },
+        {
+          "id": "668247",
+          "rank": 15,
+          "title": "Söyleme Bilmesinler",
+          "author": "Şermin Yaşar",
+          "url": "https://www.kitapyurdu.com/kitap/soyleme-bilmesinler/668247.html"
+        },
+        {
+          "id": "582550",
+          "rank": 16,
+          "title": "Gece Yarısı Kütüphanesi",
+          "author": "Matt Haig",
+          "url": "https://www.kitapyurdu.com/kitap/gece-yarisi-kutuphanesi/582550.html"
+        },
+        {
+          "id": "677283",
+          "rank": 17,
+          "title": "Malma İstasyonu",
+          "author": "Alex Schulman",
+          "url": "https://www.kitapyurdu.com/kitap/malma-istasyonu/677283.html"
+        },
+        {
+          "id": "705703",
+          "rank": 18,
+          "title": "Gece Açan Çiçekler",
+          "author": "Tarık Tufan",
+          "url": "https://www.kitapyurdu.com/kitap/gece-acan-cicekler/705703.html"
+        },
+        {
+          "id": "409457",
+          "rank": 19,
+          "title": "Dil Belası - Dilin Afetleri",
+          "author": "İmam Gazali",
+          "url": "https://www.kitapyurdu.com/kitap/dil-belasi-dilin-afetleri/409457.html"
+        },
+        {
+          "id": "752667",
+          "rank": 20,
+          "title": "Büyüdüm Ben!",
+          "author": "Şermin Yaşar",
+          "url": "https://www.kitapyurdu.com/kitap/buyudum-ben/752667.html"
+        }
+      ]
+    }
+  },
+  "dr": {
+    "current": {
+      "week": "2026-12-14",
+      "observedAt": "2026-12-20T10:20:49.262Z",
+      "rows": [
+        {
+          "id": "1917775",
+          "rank": 1,
+          "title": "Portakal ve Ekmek Bıçağı",
+          "author": "Cheong Ye",
+          "url": "https://www.dr.com.tr/kitap/portakal-ve-ekmek-bicagi/cheong-ye/edebiyat/roman/dunya-roman/urunno=0002231787001"
+        },
+        {
+          "id": "1204044",
+          "rank": 2,
+          "title": "Saç Örgüsü",
+          "author": "Laetitia Colombani",
+          "url": "https://www.dr.com.tr/kitap/sac-orgusu/laetitia-colombani/edebiyat/roman/dunya-roman/urunno=0001865529001"
+        },
+        {
+          "id": "488902",
+          "rank": 3,
+          "title": "Algernon'a Çiçekler",
+          "author": "Daniel Keyes",
+          "url": "https://www.dr.com.tr/kitap/algernona-cicekler/edebiyat/roman/dunya-roman/urunno=0000000638117"
+        },
+        {
+          "id": "1957362",
+          "rank": 4,
+          "title": "Kervankıran",
+          "author": "Zülfü Livaneli",
+          "url": "https://www.dr.com.tr/kitap/kervankiran/zulfu-livaneli/edebiyat/roman/turk-romani/urunno=0002251840001"
+        },
+        {
+          "id": "1950893",
+          "rank": 5,
+          "title": "Dünya Dedikleri Bir Gölgeliktir - Gönül Sadası'ndan Akisler 8",
+          "author": "Sadettin Ökten, Kemal Sayar",
+          "url": "https://www.dr.com.tr/kitap/dunya-dedikleri-bir-golgeliktir-gonul-sadasindan-akisler-8/sadettin-okten/edebiyat/soylesi/urunno=0002248402001"
+        },
+        {
+          "id": "1536229",
+          "rank": 6,
+          "title": "Taş Kağıt Makas",
+          "author": "Alice Feeney",
+          "url": "https://www.dr.com.tr/kitap/tas-kagit-makas/alice-feeney/edebiyat/roman/polisiye/urunno=0002035013001"
+        },
+        {
+          "id": "1941494",
+          "rank": 7,
+          "title": "Roma'nın Beş Günü - Bir Yıldız Karasu Kitabı",
+          "author": "Ahmet Ümit",
+          "url": "https://www.dr.com.tr/kitap/romanin-bes-gunu-bir-yildiz-karasu-kitabi/ahmet-umit/edebiyat/roman/polisiye/urunno=0002243794001"
+        },
+        {
+          "id": "1815642",
+          "rank": 8,
+          "title": "Bülbül",
+          "author": "Kristin Hannah",
+          "url": "https://www.dr.com.tr/kitap/bulbul/kristin-hannah/edebiyat/roman/dunya-roman/urunno=0002180102001"
+        },
+        {
+          "id": "1904922",
+          "rank": 9,
+          "title": "Muhabbet",
+          "author": "Virginia Evans",
+          "url": "https://www.dr.com.tr/kitap/muhabbet/virginia-evans/edebiyat/roman/dunya-roman/urunno=0002225669001"
+        },
+        {
+          "id": "1950951",
+          "rank": 10,
+          "title": "Başka Türlü Büyüseydim",
+          "author": "Saniye Bencik Kangal",
+          "url": "https://www.dr.com.tr/kitap/baska-turlu-buyuseydim/saniye-bencik-kangal/edebiyat/roman/turk-romani/urunno=0002248481001"
+        },
+        {
+          "id": "534550",
+          "rank": 11,
+          "title": "Yaşamak",
+          "author": "Yu Hua",
+          "url": "https://www.dr.com.tr/kitap/yasamak/yu-hua/edebiyat/roman/dunya-roman/urunno=0000000690250"
+        },
+        {
+          "id": "1317135",
+          "rank": 12,
+          "title": "Gece Yarısı Kütüphanesi",
+          "author": "Matt Haig",
+          "url": "https://www.dr.com.tr/kitap/gece-yarisi-kutuphanesi/edebiyat/roman/dunya-roman/urunno=0001922926001"
+        },
+        {
+          "id": "1550693",
+          "rank": 13,
+          "title": "Hizmetçi -1. Kitap",
+          "author": "Freida Mcfadden",
+          "url": "https://www.dr.com.tr/kitap/hizmetci-1-kitap/freida-mcfadden/edebiyat/roman/korku-gerilim/urunno=0002042091001"
+        },
+        {
+          "id": "1950897",
+          "rank": 14,
+          "title": "Kreatif Endüstriler Devrimi: Küresel Modeller Sektörler ve Türkiye'nin Potansiyeli",
+          "author": "Kemal Bilal Aydın",
+          "url": "https://www.dr.com.tr/kitap/kreatif-endustriler-devrimi-kuresel-modeller-sektorler-ve-turkiyenin-potansiyeli/kemal-bilal-aydin/arastirma-tarih/politika-arastirma/turk-politika/urunno=0002248403001"
+        },
+        {
+          "id": "1942152",
+          "rank": 15,
+          "title": "Gizli Tarih",
+          "author": "Donna Tartt",
+          "url": "https://www.dr.com.tr/kitap/gizli-tarih/donna-tartt/edebiyat/roman/dunya-roman/urunno=0002244101001"
+        },
+        {
+          "id": "1957625",
+          "rank": 16,
+          "title": "Metis Ajanda 2027: Eşyanın Aynasından",
+          "author": "Kolektif",
+          "url": "https://www.dr.com.tr/kitap/metis-ajanda-2027-esyanin-aynasindan/kolektif/hobi/genel-ilgi/urunno=0002251973001"
+        },
+        {
+          "id": "1664797",
+          "rank": 17,
+          "title": "Dünyanın Kıyısındaki Kafe - Hayatın Anlamına Dair Hikaye",
+          "author": "John Strelecky",
+          "url": "https://www.dr.com.tr/kitap/dunyanin-kiyisindaki-kafe-hayatin-anlamina-dair-hikaye/basvuru/kisisel-gelisim/urunno=0002104803001"
+        },
+        {
+          "id": "389411",
+          "rank": 18,
+          "title": "Şeker Portakalı",
+          "author": "Jose Mauro De Vasconcelos",
+          "url": "https://www.dr.com.tr/kitap/seker-portakali/jose-mauro-de-vasconcelos/edebiyat/roman/dunya-roman/urunno=0000000064031"
+        },
+        {
+          "id": "1178594",
+          "rank": 19,
+          "title": "İşin Aslı Judit ve Sonrası",
+          "author": "Sandor Marai",
+          "url": "https://www.dr.com.tr/kitap/isin-asli-judit-ve-sonrasi/sandor-marai/edebiyat/roman/dunya-roman/urunno=0001852470001"
+        },
+        {
+          "id": "459734",
+          "rank": 20,
+          "title": "Küçük Prens",
+          "author": "Antoine de Saint-Exupery",
+          "url": "https://www.dr.com.tr/kitap/kucuk-prens/cocuk-ve-genclik/okul-cagi-6-10-yas/cocuk-klasik/urunno=0000000628979"
+        }
+      ]
+    }
+  }
+}

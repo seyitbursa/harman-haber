@@ -196,3 +196,5 @@ try {
   });
 }
 console.log(n + " test geçti.");
+
+await import("./books.test.mjs");

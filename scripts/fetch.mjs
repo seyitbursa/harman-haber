@@ -3,6 +3,7 @@ import Parser from "rss-parser";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { cluster, mergeByGist } from "./cluster.mjs";
 import { getMarkets } from "./markets.mjs";
+import { weeklyBooks } from "./books.mjs";
 import { trendingTopics, matchTopic, SENSITIVE, coherent } from "./topics.mjs";
 import { getXTrends } from "./xtrends.mjs";
 import { getQuakes } from "./quakes.mjs";
@@ -197,6 +198,10 @@ const stories = cluster(items).map((group, i) => {
 }).sort((a, b) => b.date.localeCompare(a.date));
 
 const [markets, xtrends, quakes, prevJson] = await Promise.all([getMarkets(), getXTrends(), getQuakes(), previousJson()]);
+const bookWork = weeklyBooks({ previous: prevJson?.weeklyBookState }).catch(e => {
+  console.warn("Kitap Gündemi:", e.message);
+  return { state: prevJson?.weeklyBookState, card: null };
+});
 const prev = prevJson?.notified || null;     // eski sürümde durum yoksa ilk çalıştırma sayılır
 const sum = await addGists({ stories, prevGists: prevJson?.gists, prevUsage: prevJson?.gistUsage, key: process.env.GEMINI_API_KEY });
 
@@ -314,8 +319,9 @@ await writeBulletins({ list: bul.list, sources: config.sources, writtenDetailKey
 // Yeni sayı çıktıysa bildirim abonelerine haber ver
 if (bul.made && cfg.ntfyTopic) await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: cfg.ntfyTopic, title: "📬 Harman Haftası " + bul.made.n + " çıktı", message: bul.made.satir.slice(0, 3).join("\n"), click: "https://harmanhaber.app/bulten/" + bul.made.n + "/", tags: ["newspaper"] }) }).catch(() => {});
 const slim = stories.map(s => ({ ...s, items: s.items.map(i => { const o = { ...i }; if (o.gist) delete o.summary; else if (o.summary && o.summary.length > 240) o.summary = o.summary.slice(0, 237).replace(/\s+\S*$/, "") + "…"; return o; }) }));
+const books = await bookWork;
 const updatedAt = new Date().toISOString();
-const client = { version: 4, leanInfo: config.leanInfo || null, updatedAt, sources: config.sources, markets, topics, xtrends, quakes,
+const client = { version: 4, leanInfo: config.leanInfo || null, updatedAt, sources: config.sources, books: books.card, markets, topics, xtrends, quakes,
   notify: cfg.ntfyTopic ? { topic: cfg.ntfyTopic, minSources: cfg.minSources, minQuake: cfg.minQuake, reportTopic: cfg.reportTopic || null } : null,
   game, youtube, sports, gtrends, wtop, spot, yttr, rg: rg ? { ...rg, items: rg.items } : null, takvim, checkCands,
   uyari, yerel, gostergeler,
@@ -323,10 +329,10 @@ const client = { version: 4, leanInfo: config.leanInfo || null, updatedAt, sourc
 await writeFile(new URL("../public/news.json", import.meta.url), JSON.stringify(client));
 // İlk ekran: en yeni 40 hikâye ve temel alanlar (tam veri arkadan gelir)
 const headStories = slim.slice(0, 40);
-await writeFile(new URL("../public/head.json", import.meta.url), JSON.stringify({ version: 4, partial: true, leanInfo: client.leanInfo, updatedAt, sources: config.sources, markets, topics: topics.map(t => ({ ...t, storyIds: t.storyIds.filter(id => headStories.some(s => s.id === id)) })), xtrends, quakes, stories: headStories }));
+await writeFile(new URL("../public/head.json", import.meta.url), JSON.stringify({ version: 4, partial: true, leanInfo: client.leanInfo, updatedAt, sources: config.sources, books: books.card, markets, topics: topics.map(t => ({ ...t, storyIds: t.storyIds.filter(id => headStories.some(s => s.id === id)) })), xtrends, quakes, stories: headStories }));
 // Sunucunun bir sonraki tur için hatırladıkları (okuyucu bu dosyayı indirmez)
 await writeFile(new URL("../public/state.json", import.meta.url),
-  JSON.stringify({ updatedAt, notified: note.state, gists: sum.gists, gistUsage: sum.usage, topicSums, game, wtop, rg, topicPages: stat.topicPages, archive: stat.archive, rgArchive: stat.rgArchive, detailPages: stat.detailPages, social: soc.state, farkCache, neutralCache, originCache, titles, hlCache, bulletins: { list: bul.list }, intl, invLog, spot, yttr }));
+  JSON.stringify({ updatedAt, weeklyBookState: books.state, notified: note.state, gists: sum.gists, gistUsage: sum.usage, topicSums, game, wtop, rg, topicPages: stat.topicPages, archive: stat.archive, rgArchive: stat.rgArchive, detailPages: stat.detailPages, social: soc.state, farkCache, neutralCache, originCache, titles, hlCache, bulletins: { list: bul.list }, intl, invLog, spot, yttr }));
 
 const multi = stories.filter(s => s.items.length > 1).length;
 console.log(`${items.length} haber, ${stories.length} hikâye (${multi} tanesi birden çok kaynaktan), piyasa: ${markets.source || "yok"}, ${topics.length} gündem konusu, X gündeminde ${xtrends.items.length} başlık; ${errors.length} akış hata verdi.`);

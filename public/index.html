@@ -641,9 +641,12 @@ body.in-game .tabs,body.in-play .newbar{display:none}
 .kesfet{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 @media (min-width:700px){.kesfet{grid-template-columns:repeat(3,1fr)}}
 .kf{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:var(--surface);border:0;border-radius:16px;padding:14px;box-shadow:0 1px 0 var(--line);cursor:pointer;color:var(--ink);min-height:118px}
-.kf .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-family:var(--head);font-weight:800;font-size:calc(13px*var(--fs,1))}
+.kf .ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-family:var(--head);font-weight:800;font-size:calc(13px*var(--fs,1))}
 .kf b{font-family:var(--head);font-weight:700;font-size:calc(17px*var(--fs,1));line-height:1.2}
 .kf span{font-size:calc(13px*var(--fs,1));color:var(--ink-3);line-height:1.35}
+.kf b{color:var(--ink)} .kf .kf-t{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:100%}
+.kf .kf-now{color:var(--ink-2);font-weight:600;font-size:calc(14px*var(--fs,1));overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.kesfet ~ .books-card{margin-top:12px}
 .kf.wide{grid-column:1 / -1;flex-direction:row;align-items:center;min-height:0}
 .back-link{border:0;background:none;padding:10px 12px 10px 0;color:var(--accent);font-weight:600;cursor:pointer;font-size:calc(14px*var(--fs,1))}
 /* Ayarlar içindekiler */
@@ -1680,9 +1683,7 @@ function render(){
   $("#feedHead").hidden = view === "yerel" && !city;
 
   const feed = $("#feed"); feed.classList.remove("skel"); feed.textContent = "";
-  const bookMod = front && cat === "all" && !asideHidden().has("books") ? booksModule(true) : null;
   if (!rest.length){
-    if (bookMod) feed.appendChild(bookMod);
     feed.appendChild(onlyMulti && list.length ? multiEmpty() : emptyState(q, list.length));
   } else {
     let lastGroup = null, n = 0;
@@ -1697,11 +1698,9 @@ function render(){
       n++;
       if (n === 3 && qsMod) feed.appendChild(qsMod);
       if (n === 6 && xMod) feed.appendChild(xMod);
-      if (n === 10 && bookMod) feed.appendChild(bookMod);
       if (n === 14 && ytMod) feed.appendChild(ytMod);
     });
     if (qsMod && n < 3) feed.appendChild(qsMod);
-    if (bookMod && n < 10) feed.appendChild(bookMod);
     if (rest.length > shown){
       const more = el("button","more","Daha fazla göster"); more.type = "button";
       more.onclick = () => { shown += PAGE; render(); savePlace(); };
@@ -1912,10 +1911,11 @@ function xModule(inFeed){
   m.appendChild(f);
   return m;
 }
-function booksModule(inFeed){
+// Kitap Gündemi yalnızca Keşfet’te gösterilir
+function booksModule(){
   const shelf = data.books;
   if (!shelf?.items?.length) return null;
-  const box = el("section","mod books-card" + (inFeed ? " feed-mod" : ""));
+  const box = el("section","mod books-card");
   box.setAttribute("aria-label","Kitap Gündemi");
   const head = el("div","mod-h");
   const observed = shelf.sources.map(s => s.observedAt).sort().at(-1);
@@ -1947,7 +1947,7 @@ function booksModule(inFeed){
   shelf.sources.forEach((source,i) => { if (i) note.append(" · "); note.appendChild(go(source.name + " listesi",source.url)); });
   box.append(head,list,note); return box;
 }
-const asideLabels = {books:"Kitap Gündemi",weather:"Hava durumu", prayer:"Namaz vakitleri", quake:"Son depremler", x:"X gündemi", yt:"YouTube", topics:"Gündemde"};
+const asideLabels = {weather:"Hava durumu", prayer:"Namaz vakitleri", quake:"Son depremler", x:"X gündemi", yt:"YouTube", topics:"Gündemde"};
 function asideHidden(){ return new Set(store.get("hh-aside-hidden", [])); }
 function renderAsideOptions(){
   const box = $("#asideOptions"), hidden = asideHidden(); box.replaceChildren();
@@ -1955,7 +1955,7 @@ function renderAsideOptions(){
     const row = el("label"), cb = el("input"); cb.type = "checkbox"; cb.checked = !hidden.has(id);
     cb.onchange = () => {
       if (cb.checked) hidden.delete(id); else hidden.add(id);
-      store.set("hh-aside-hidden",[...hidden]); if (id === "books") render(); else renderAside();
+      store.set("hh-aside-hidden",[...hidden]); renderAside();
     };
     row.append(cb,label); box.appendChild(row);
   }
@@ -1965,7 +1965,6 @@ function renderAside(){
   const hidden = asideHidden();
   const add = (id,make) => { if (!hidden.has(id)){ const node = make(); if (node) a.appendChild(node); } };
   if (view !== "yerel"){ add("weather",weatherModule); add("prayer",prayerModule); add("quake",quakeModule); }
-  if (view === "feed" && cat === "all" && !query()) add("books",() => booksModule(false));
   add("x",() => xModule(false)); add("yt",ytAsideModule);
   if (view === "feed" && !hidden.has("topics")){ const t = topicsRow(); if (t){ const m = el("section","mod"); const h = el("div","mod-h"); h.appendChild(el("h3",null,"Gündemde")); m.appendChild(h); t.querySelector(".lbl").remove(); t.style.margin = "6px 0 0"; m.appendChild(t); a.appendChild(m); } }
 }
@@ -2912,21 +2911,33 @@ function renderKesfet(){
   const top = $("#top"), feed = $("#feed"); top.textContent = ""; feed.classList.remove("skel"); feed.textContent = ""; $("#feedHead").hidden = true;
   const h = el("div","sec"); h.style.marginTop = "14px"; h.appendChild(el("h3", null, "Keşfet")); top.appendChild(h);
   const g = el("div","kesfet");
-  const card = (ic, color, title, desc, fn, wide) => { const b = el("button","kf" + (wide ? " wide" : "")); b.type = "button"; const i = el("span","ic", ic); i.style.background = color; const t = el("span"); t.style.display = "flex"; t.style.flexDirection = "column"; t.style.gap = "4px"; t.append(el("b", null, title), el("span", null, desc)); b.append(i, t); b.onclick = fn; return b; };
+  // now: bölümde şu an ne olduğu; yoksa yalnızca tanıtım yazısı (desc) görünür
+  const card = (ic, color, title, desc, fn, {wide, now} = {}) => {
+    const b = el("button","kf" + (wide ? " wide" : "")); b.type = "button";
+    const i = el("span","ic", ic); i.style.background = color;
+    const t = el("span","kf-t"); t.appendChild(el("b", null, title));
+    if (now) t.appendChild(el("span","kf-now", now));
+    t.appendChild(el("span", null, desc)); b.append(i, t); b.onclick = fn; return b;
+  };
   const go2 = h => () => { location.hash = h; window.scrollTo({top:0}); };
-  const rgN = data.rg?.items?.length, ytN = data.youtube?.items?.length, xN = data.xtrends?.items?.length;
-  if ("speechSynthesis" in window) g.appendChild(card("▶", "var(--accent)", "Gündemi dinle", "Günün en önemli 10 haberi, yaklaşık 3 dakika", startListen, true));
-  g.appendChild(card("KN", "#6D28D9", "Kör nokta", "Yalnızca bir kesimin verdiği haberler", go2("kornokta")));
-  g.appendChild(card("🌐", "#0F172A", "İnternet gündemi", "X’te konuşulanlar, Google’da arananlar, Vikipedi’de okunanlar, Spotify ve YouTube’da öne çıkanlar", go2("xgundem")));
-  g.appendChild(card("▶", "#DC2626", "YouTube", (ytN ? ytN + " video, " : "") + "haber kanalları ve gazeteciler", go2("youtube")));
-  g.appendChild(card("RG", "#B91C1C", "Resmî Gazete", rgN ? "Bugün " + rgN + " düzenleme, sade dille" : "Günün düzenlemeleri, sade dille", go2("resmigazete")));
-  if (data.gostergeler?.length) g.appendChild(card("📊", "#0F766E", "Rakamlarla Türkiye", "Enflasyon, faiz, işsizlik, asgari ücret: son resmî değerler", go2("rakamlar")));
-  if (data.bulten) g.appendChild(card("📬", "#C2410C", "Harman Haftası", "Pazar bülteni · Sayı " + data.bulten.n + ": " + data.bulten.satir.slice(0, 2).join(", "), () => { track("bulten:acildi"); location.href = "/bulten/" + data.bulten.n + "/"; }, true));
-  g.appendChild(card("★", "#B7791F", "Kaydettiklerim", Object.keys(savedMap).length + " kayıtlı haber", go2("saved")));
-  g.appendChild(card("📅", "#0F766E", "Gündem arşivi", "Son 30 günün gündemi", () => { location.href = "/gundem/"; }));
-  const fs = followsSection(); if (fs) top.appendChild(fs);
-  const d5 = dayFiveSection(); if (d5) top.appendChild(d5);
+  const page = u => () => { location.href = u; };
+
+  const blind = blindNow().sort((a, b) => uniqSrc(b).length - uniqSrc(a).length);
+  g.appendChild(card("KN", "#6D28D9", "Kör nokta", blind.length ? "Yalnızca bir kesimin verdiği " + blind.length + " haber" : "Yalnızca bir kesimin verdiği haberler", go2("kornokta"), {now: blind[0] && headline(blind[0])}));
+  const xT = data.xtrends?.items?.[0]?.name, gT = data.gtrends?.items?.[0]?.name;
+  g.appendChild(card("🌐", "#0F172A", "İnternet gündemi", xT ? "X’te ilk sırada" : gT ? "Google aramalarında ilk sırada" : "X, Google, Vikipedi, Spotify ve YouTube’da öne çıkanlar", go2("xgundem"), {now: xT || gT}));
+  const vids = (data.youtube?.items || []).filter(v => !ytOff.has(v.ch)), vid = vids.filter(v => !v.s).sort((a, b) => (b.story ? 1 : 0) - (a.story ? 1 : 0) || b.views - a.views)[0];
+  g.appendChild(card("▶", "#DC2626", "YouTube", vid ? ytChan(vid.ch).name + " · " + vids.length + " video" : "Haber kanalları ve gazeteciler", go2("youtube"), {now: vid?.title}));
+  const rg = data.rg?.items || [], rgDay = data.rg?.date === todayISO() ? "Bugün " : "Son sayıda ";
+  g.appendChild(card("RG", "#B91C1C", "Resmî Gazete", rg.length ? rgDay + rg.length + " düzenleme, sade dille" : "Günün düzenlemeleri, sade dille", go2("resmigazete"), {now: rg[0] && (rg[0].sade || rg[0].title)}));
+  const gs = data.gostergeler || [], enf = gs.find(x => x.id === "enflasyon"), faiz = gs.find(x => x.id === "faiz");
+  if (gs.length) g.appendChild(card("📊", "#0F766E", "Rakamlarla Türkiye", "Son resmî değerler", go2("rakamlar"), {now: [enf && "Enflasyon " + fmtG(enf.deger, enf.birim), faiz && "faiz " + fmtG(faiz.deger, faiz.birim)].filter(Boolean).join(", ")}));
+  g.appendChild(card("📅", "#0F766E", "Gündem arşivi", "Son 30 günün gündemi", page("/gundem/"), {wide: !gs.length}));
+  if (data.bulten) g.appendChild(card("📬", "#C2410C", "Harman Haftası", "Pazar bülteni · Sayı " + data.bulten.n + ": " + data.bulten.satir.slice(0, 2).join(", "), () => { track("bulten:acildi"); location.href = "/bulten/" + data.bulten.n + "/"; }, {wide: true}));
+  if ("speechSynthesis" in window) g.appendChild(card("▶", "var(--accent)", "Gündemi dinle", "Günün en önemli 10 haberi, yaklaşık 3 dakika", startListen, {wide: true}));
+  g.appendChild(card("★", "#B7791F", "Kaydettiklerim", Object.keys(savedMap).length + " kayıtlı haber", go2("saved"), {wide: true}));
   top.appendChild(g);
+  [followsSection(), booksModule(), dayFiveSection()].forEach(x => { if (x) top.appendChild(x); });
   renderAside();
 }
 // Özel bölümlerin başına "Keşfet" dönüş bağlantısı
@@ -3512,10 +3523,11 @@ async function renderStats(){
 
 
 // ---- Öne çıkan bölümler: Keşfet’teki bölümlere ana akıştan kısa yollar ----
+const blindNow = () => { try { const b = blindspots(data.stories.map(s => ({...s, items: s.items.filter(i => !off.has(i.source))})).filter(s => s.items.length)); return [...b.gov, ...b.opp]; } catch(e){ return []; } };
 function quickStrip(){
   const items = [];
   const xN = data.xtrends?.items?.length, ytN = (data.youtube?.items || []).filter(v => !ytOff.has(v.ch)).length, rgN = data.rg?.items?.length;
-  const bl = (() => { try { const b = blindspots(data.stories.map(s => ({...s, items: s.items.filter(i => !off.has(i.source))})).filter(s => s.items.length)); return b.gov.length + b.opp.length; } catch(e){ return 0; } })();
+  const bl = blindNow().length;
   const gN = data.gtrends?.items?.length || 0, wN = data.wtop?.items?.length || 0;
   if (xN || gN || wN) items.push(["xgundem", "İnternet gündemi", "X, Google, Spotify, YouTube", "#0F172A", "🌐"]);
   if (ytN) items.push(["youtube", "YouTube", "Haber kanalları ve gazeteciler", "#DC2626", "▶"]);

@@ -274,7 +274,7 @@ const sports = await getSports({ stories }).catch(e => ({ errors: [String(e)] })
 const gtrends = await googleTrends();
 const wtop = await wikiTop({ prev: prevJson?.wtop });
 const [spot, yttr] = await Promise.all([spotifyTR({ prev: prevJson?.spot }), youtubeTrendTR({ prev: prevJson?.yttr })]);
-const game = { kelime: await dailyWord({ stories, prevGame: prevJson?.game?.kelime }), gunluk: await dailyGames({ stories, sources: config.sources, prev: prevJson?.game?.gunluk }) };
+const game = { kelime: await dailyWord({ stories, prevGame: prevJson?.game?.kelime }), gunluk: await dailyGames({ prev: prevJson?.game?.gunluk }) };
 game.nyt = await dailyGames2({ prev: prevJson?.game?.nyt, date: game.gunluk.date, key: process.env.GEMINI_API_KEY, usage: sum.usage, callGeminiRaw, stories }).catch(e => { console.log("  ✗ NYT tarzı oyunlar → " + e.message); return prevJson?.game?.nyt || null; });
 const topicSums = await addTopicSummaries({ topics, stories, sources: config.sources, prevTopicSums: prevJson?.topicSums, usage: sum.usage, key: process.env.GEMINI_API_KEY });
 const cfg = config.notify || {};

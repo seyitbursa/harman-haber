@@ -416,7 +416,12 @@ dialog.sheet::backdrop{background:rgba(14,20,36,.45)}
 .wg-head small{display:block;color:var(--ink-3);font-size:calc(13px*var(--fs,1));font-weight:500;font-family:var(--body)}
 .wg-head .icons{display:flex;gap:2px}
 .board{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(100%,330px);container-type:inline-size}
-body.in-game .tabs{display:none}
+body.in-game .tabs,body.in-play .newbar{display:none}
+/* Telefonda oyun açıkken site başlığı gizlenir: tahta ve tuşlar ekrana sığsın */
+@media (max-width:899px){body.in-play .masthead{display:none}}
+.g-back{flex:0 0 auto;width:44px;height:44px;margin:0 4px 0 -12px;display:grid;place-items:center;border:0;background:none;border-radius:12px;color:var(--ink);cursor:pointer}
+.g-back:hover{background:var(--surface)}
+.gm-head > div,.wg-head > div:not(.icons){flex:1 1 auto;min-width:0}
 @media (min-width:900px){body.in-game .tabs{display:flex}}
 .brow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .brow.shake{animation:shake .45s}
@@ -463,33 +468,11 @@ body.in-game .tabs{display:none}
 .wg-hint b{color:var(--accent)}
 /* ---------- Günlük oyunlar ---------- */
 .gm{max-width:520px;margin:8px auto 0}
-.gm-head{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.gm-head{display:flex;align-items:center;margin:4px 0 10px}
+.gm-head .sd-clock{margin:0;flex:0 0 auto;padding-left:10px}
 .gm-head h2{font-family:var(--head);font-weight:800;font-stretch:85%;font-size:calc(26px*var(--fs,1));margin:0}
 .gm-head small{display:block;color:var(--ink-3);font-size:calc(13px*var(--fs,1));font-family:var(--body)}
-.prog{display:flex;gap:6px;margin:0 0 12px}
-.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
-.prog i.ok{background:var(--k-correct)} .prog i.no{background:var(--down)} .prog i.cur{background:var(--accent)}
-.prog i.s3{background:var(--k-correct)} .prog i.s2{background:#65A30D} .prog i.s1{background:var(--k-present)} .prog i.s0{background:var(--k-absent)}
-.qcard{background:var(--surface);border-radius:16px;padding:18px;box-shadow:0 1px 0 var(--line)}
-.qcard .lbl{font-size:calc(13px*var(--fs,1));color:var(--ink-3);font-weight:600;margin:0 0 8px}
-.qcard .q{font-family:var(--head);font-weight:700;font-size:calc(22px*var(--fs,1));line-height:1.25;margin:0}
-.qcard .q .blank{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--accent);color:var(--accent);text-align:center}
-.qcard .q .num{display:inline-block;min-width:1.6em;padding:0 .2em;border-radius:6px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);text-align:center}
-.opts{display:grid;gap:8px;margin-top:14px}
-.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;font-size:calc(16px*var(--fs,1));font-weight:600;cursor:pointer;color:var(--ink)}
-.opt:hover:not([disabled]){border-color:var(--accent)}
-.opt.ok{border-color:var(--k-correct);background:color-mix(in srgb,var(--k-correct) 12%,var(--surface))}
-.opt.no{border-color:var(--down);background:color-mix(in srgb,var(--down) 10%,var(--surface))}
-.opt[disabled]{cursor:default}
-.opt .mono{width:28px;height:28px;font-size:calc(10px*var(--fs,1))}
-.verdict{margin-top:14px;font-size:calc(15px*var(--fs,1));color:var(--ink-2)}
-.verdict b{color:var(--ink)}
-.verdict a{color:var(--accent);font-weight:600;text-decoration:none}
 .gm-next{display:flex;justify-content:flex-end;margin-top:14px}
-.num-in{display:flex;gap:8px;align-items:center;margin-top:14px}
-.num-in input{flex:1 1 auto;min-width:0;height:50px;border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:0 14px;font-size:calc(20px*var(--fs,1));font-weight:700;color:var(--ink)}
-.num-in input:focus{border-color:var(--accent);outline:none}
-.num-in span{font-weight:700;color:var(--ink-2)}
 .gm-end{background:var(--surface);border-radius:16px;padding:18px;box-shadow:0 1px 0 var(--line);margin-top:12px}
 .gm-end h3{font-family:var(--head);font-weight:800;font-stretch:85%;font-size:calc(24px*var(--fs,1));margin:0}
 .gm-end .big{font-family:var(--head);font-weight:800;font-size:calc(44px*var(--fs,1));line-height:1;margin:8px 0}
@@ -499,6 +482,7 @@ body.in-game .tabs{display:none}
 .gm-end li small{display:block;color:var(--ink-3)}
 /* Petek */
 .pk-word{min-height:44px;text-align:center;font-family:var(--head);font-weight:800;font-size:calc(30px*var(--fs,1));letter-spacing:.06em;margin:6px 0 4px;color:var(--ink)}
+.pk-word .ph{font-family:var(--body);font-weight:500;font-size:calc(15px*var(--fs,1));letter-spacing:0;color:var(--ink-3)}
 .pk-word .c{color:var(--accent)}
 .pk-word .caret{display:inline-block;width:2px;height:28px;background:var(--accent);vertical-align:-3px;margin-left:2px}
 @media (prefers-reduced-motion:no-preference){.pk-word .caret{animation:blink 1s steps(1) infinite}}
@@ -509,6 +493,7 @@ body.in-game .tabs{display:none}
 .hex:active{filter:brightness(.92)}
 .pk-acts{display:flex;justify-content:center;gap:10px;margin:14px 0 6px}
 .pk-acts .btn{min-width:88px}
+@media (max-width:440px){.pk-acts{gap:8px}.pk-acts .btn{min-width:72px;padding:11px 12px;font-size:calc(15px*var(--fs,1));white-space:nowrap}}
 .pk-acts .btn.ghost,.wg-foot .btn.ghost{background:var(--surface);box-shadow:0 1px 0 var(--line),inset 0 0 0 1px var(--line)}
 .pk-score{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
 .pk-score b{font-family:var(--head);font-weight:800;font-size:calc(18px*var(--fs,1));white-space:nowrap}
@@ -683,7 +668,7 @@ body.in-game .tabs{display:none}
 .g-top .g-next{font-size:calc(13px*var(--fs,1));color:var(--ink-3);font-variant-numeric:tabular-nums;margin-top:8px}
 .game-card{align-items:center}
 .game-card .gi{flex:0 0 auto;width:52px;height:52px;border-radius:14px;display:grid !important;place-items:center;font-family:var(--head);font-weight:800;font-size:calc(24px*var(--fs,1));color:#fff;grid-template-columns:none !important;gap:0 !important}
-.g-kelime{background:#16A34A} .g-manset{background:var(--accent)} .g-rakam{background:#D97706} .g-kaynak{background:#6D28D9} .g-petek{background:#CA8A04}
+.g-kelime{background:#16A34A} .g-petek{background:#CA8A04}
 .game-card .gt{flex:1 1 auto;min-width:0}
 .game-card .gt h3{font-size:calc(19px*var(--fs,1))}
 .game-card .gt p{font-size:calc(13.5px*var(--fs,1));line-height:1.35}
@@ -695,7 +680,15 @@ body.in-game .tabs{display:none}
 .game-card.done{opacity:.85}
 .game-card{display:grid !important;grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"ic tx st";column-gap:14px}
 .game-card .gi{grid-area:ic} .game-card .gt{grid-area:tx} .game-card .st{grid-area:st;margin-left:0 !important;justify-self:end;align-self:center;width:max-content}
-@media (max-width:440px){.game-card{grid-template-columns:52px minmax(0,1fr);grid-template-areas:"ic tx" "ic st";row-gap:8px;align-items:start}.game-card .st{justify-self:start !important}}
+/* Telefonda iki sütun: bütün oyunlar neredeyse tek ekranda */
+@media (max-width:640px){
+  .games{grid-template-columns:1fr 1fr;gap:10px}
+  .game-card{grid-template-columns:44px minmax(0,1fr);grid-template-areas:"ic st" "tx tx";gap:10px 8px;padding:12px;align-items:center;align-content:start}
+  .game-card .gi{width:44px;height:44px;border-radius:12px;font-size:calc(20px*var(--fs,1))}
+  .game-card .st{max-width:100%;white-space:normal}
+  .game-card:first-child,.games .soon{grid-column:1 / -1}
+  .game-card:first-child{grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"ic tx st"}
+}
 /* Oyun içi: site altbilgisi gizli */
 body.in-game footer{display:none}
 .gm-next{display:flex;justify-content:flex-end;margin-top:12px}
@@ -922,8 +915,8 @@ body.in-game footer{display:none}
 .d-src a{font-weight:600;text-decoration:none;color:var(--ink)} .d-src a:hover{color:var(--accent)}
 
 
-/* Nonogram (10×10 resimli) */
-.ng2 .ng-help{margin:0 0 8px} .ng2 .ng-help summary{cursor:pointer;font-weight:700;font-size:calc(14px*var(--fs,1));color:var(--accent)}
+/* Nanogram (10×10 resimli) */
+.ng-help{margin:0 0 8px} .ng-help summary{padding:6px 0;cursor:pointer;font-weight:700;font-size:calc(14px*var(--fs,1));color:var(--accent)}
 .ng2-board{--cs:min(9vw,34px);--n:10;display:grid;grid-template-columns:auto repeat(var(--n),var(--cs));grid-template-rows:auto repeat(var(--n),var(--cs));width:max-content;max-width:100%;margin:6px auto 0;user-select:none;-webkit-user-select:none;touch-action:none}
 .ng2-corner{border-right:2px solid var(--ink);border-bottom:2px solid var(--ink)}
 .ng2-cc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1px;padding:2px 0 4px;font-size:calc(clamp(11px,3vw,14px)*var(--fs,1));font-weight:800;color:var(--ink);border-bottom:2px solid var(--ink);line-height:1.05;font-variant-numeric:tabular-nums}
@@ -944,7 +937,7 @@ body.in-game footer{display:none}
 .ng2-tools button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
 :root[data-theme="dark"] .ng2-c[data-v="1"]{background:#E9EDF5}
 
-/* Nonogram: çözülünce ızgarasız piksel resim ve büyük ad */
+/* Nanogram: çözülünce ızgarasız piksel resim ve büyük ad */
 .ng2-hint{margin:0 0 4px;font-size:calc(14px*var(--fs,1));color:var(--ink-2)}
 .ng2-reveal{display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--pic,#2350E6) 12%,var(--surface));border-radius:16px;padding:12px 16px;margin:4px 0 10px}
 .ng2-emo{font-size:calc(46px*var(--fs,1));line-height:1}
@@ -1003,7 +996,7 @@ body.in-game footer{display:none}
 .loc-list small{display:block;font-size:calc(12px*var(--fs,1));color:var(--ink-3)}
 .loc-list a{font-weight:600;text-decoration:none;color:var(--ink)}
 /* Sıralama */
-.ldr-join{display:flex;gap:8px;margin-top:8px} .ldr-join input{flex:1;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--paper);color:var(--ink);font-size:calc(15px*var(--fs,1))}
+.ldr-join{display:flex;gap:8px;margin-top:8px} .ldr-join input{flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--paper);color:var(--ink);font-size:calc(15px*var(--fs,1))}
 .ldr-list{list-style:none;margin:6px 0 0;padding:0}
 .ldr-list li{display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;padding:7px 4px;border-top:1px solid var(--line);font-size:calc(15px*var(--fs,1))}
 .ldr-list li:first-child{border-top:0}
@@ -1599,6 +1592,7 @@ function render(){
   const tkr = $("#ticker"); if (tkr.parentElement.id === "top"){ tkr.classList.remove("in-feed"); $("#tickerHome").after(tkr); }
   renderNav(); renderStatus(); renderTicker(); $("#ticker").hidden = false;
   document.body.classList.toggle("in-game", view === "oyunlar" || view.startsWith("oyun-"));
+  document.body.classList.toggle("in-play", view.startsWith("oyun-"));
   if (view === "topic"){ renderTopic(); return; }
   if (view === "oyunlar" || view.startsWith("oyun-")){
     if (typeof renderGames !== "function"){ const t = $("#top"); t.textContent = ""; $("#feed").textContent = ""; $("#feedHead").hidden = true; t.appendChild(el("p","hint","Oyunlar yükleniyor…")); loadGames().then(render).catch(() => { t.textContent = ""; t.appendChild(el("p","hint","Oyunlar yüklenemedi. Bağlantını kontrol edip sayfayı yenile.")); const rb = el("button","btn","Sayfayı yenile"); rb.type = "button"; rb.onclick = () => location.reload(); t.appendChild(rb); }); return; }
@@ -2138,6 +2132,8 @@ function renderGames(){
   top.textContent = ""; feed.classList.remove("skel"); feed.textContent = "";
   $("#feedHead").hidden = true; $("#ticker").hidden = true;
   clearInterval(KH.timer);
+  // Kaldırılan bir oyunun eski bağlantısı oyun listesini açar
+  if (view !== "oyunlar" && !GAMES.some(g => "oyun-" + g.id === view)){ view = "oyunlar"; history.replaceState(history.state, "", "#oyunlar"); placeHash = location.hash; document.body.classList.remove("in-play"); }
   if (view === "oyunlar"){
     const wrap = el("div","games");
     const done = GAMES.filter(g => gDone(g.id)).length;
@@ -2169,8 +2165,6 @@ function renderGames(){
     top.appendChild(leaderModule());
     renderAside(); return;
   }
-  if (view === "oyun-manset" || view === "oyun-kaynak"){ renderQuiz(view.slice(5)); renderAside(); return; }
-  if (view === "oyun-rakam"){ renderRakam(); renderAside(); return; }
   if (view === "oyun-petek"){ renderPetek(); renderAside(); return; }
   if (view === "oyun-baglanti"){ renderBag(); renderAside(); return; }
   if (view === "oyun-harf"){ renderHarf(); renderAside(); return; }
@@ -2189,8 +2183,7 @@ function renderGames(){
   help.onclick = khHelp;
   const stb = el("button","icon-btn"); stb.type = "button"; stb.setAttribute("aria-label","İstatistikler"); stb.appendChild(svgIcon("M5 20V10M12 20V4M19 20v-7", 22));
   stb.onclick = () => document.getElementById("wgResult")?.scrollIntoView({behavior:"smooth"}) || khStatsSheet();
-  const backG = el("button","text-btn","Oyunlar"); backG.type = "button"; backG.onclick = () => { location.hash = "oyunlar"; };
-  icons.append(help, stb, backG); head.append(ht, icons); wg.appendChild(head);
+  icons.append(help, stb); head.append(gBack(), ht, icons); wg.appendChild(head);
   const board = el("div","board"); board.id = "board"; board.setAttribute("role","grid"); board.setAttribute("aria-label","Tahmin tablosu");
   wg.appendChild(board);
   const hint = el("p","wg-hint"); hint.id = "wgHint"; hint.setAttribute("aria-live","polite"); wg.appendChild(hint);
@@ -2376,24 +2369,21 @@ document.addEventListener("keydown", e => {
 });
 
 
-// ---- Günlük oyunlar: Manşet Tamamla, Rakam Avı, Hangi Kaynak?, Petek ----
+// ---- Günlük oyunlar ----
 const GAMES = [
-  {id:"kelime", name:"Kelime Harmanı", desc:"Günün haberlerinden seçilen 5 harfli kelimeyi 6 denemede bul."},
-  {id:"manset", name:"Manşet Tamamla", desc:"Günün manşetlerinden gizlenen kelimeyi dört seçenek arasından bul."},
-  {id:"rakam", name:"Rakam Avı", desc:"Haberlerdeki sayıyı tahmin et; ne kadar yaklaşırsan o kadar puan."},
-  {id:"kaynak", name:"Hangi Kaynak?", desc:"Başlığı hangi haber sitesinin attığını bul."},
-  {id:"petek", name:"Petek", desc:"7 harfle, ortadaki harfi kullanarak olabildiğince çok kelime türet."},
-  {id:"baglanti", name:"Bağlantılar", desc:"16 kelimeyi ortak noktası olan 4’lü gruplara ayır."},
-  {id:"harf", name:"Harf Kutusu", desc:"Kenarlardaki 12 harfin hepsini birbirine bağlanan kelimelerle kullan."},
-  {id:"nonogram", name:"Nonogram", desc:"Satır ve sütun ipuçlarıyla gizli resmi ortaya çıkar. Hafta içi 10×10, hafta sonu 15×15."},
-  {id:"sudoku", name:"Sudoku", desc:"Her satır, sütun ve kutuda 1’den 9’a kadar rakamlar bir kez."},
-  {id:"mini", name:"Mini Bulmaca", desc:"5×5’lik küçük çengel bulmaca; birkaç dakikada biter."}
+  {id:"kelime", name:"Kelime Harmanı", desc:"5 harfli günün kelimesini 6 denemede bul."},
+  {id:"petek", name:"Petek", desc:"7 harfle olabildiğince çok kelime türet."},
+  {id:"baglanti", name:"Bağlantılar", desc:"16 kelimeyi dörtlü gruplara ayır."},
+  {id:"harf", name:"Harf Kutusu", desc:"12 harfi birbirine bağlanan kelimelerle bitir."},
+  {id:"nonogram", name:"Nanogram", desc:"Sayı ipuçlarıyla gizli resmi ortaya çıkar."},
+  {id:"sudoku", name:"Sudoku", desc:"Günün 9×9 rakam bulmacası."},
+  {id:"mini", name:"Mini Bulmaca", desc:"5×5 çengel bulmaca, birkaç dakikada biter."}
 ];
 const gDec = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.split("").reverse().join("")), c => c.charCodeAt(0))));
 const gData = id => { const g = data.game?.gunluk; if (!g || !g[id]) return null; try { return id === "petek" ? g.petek : gDec(g[id]); } catch(e){ return null; } };
 const gState = id => { const d = data.game?.gunluk?.date, st = store.get("g-" + id, null); return st && st.date === d ? st : { date: d, ans: [], done: false }; };
 const gSave = (id, st) => store.set("g-" + id, st);
-const GAME_ICON = {kelime:"K", manset:"M", rakam:"#", kaynak:"?", petek:"⬢", baglanti:"▦", harf:"◻", sudoku:"9", nonogram:"▧", mini:"✎"};
+const GAME_ICON = {kelime:"K", petek:"⬢", baglanti:"▦", harf:"◻", sudoku:"9", nonogram:"▧", mini:"✎"};
 // Bir oyun bugün bitti mi?
 function gDone(id){
   if (id === "nonogram") return nonogramState().done;
@@ -2429,122 +2419,17 @@ const gStatus = id => {
   if (id === "kelime"){ const st = khLoad(); return !st ? "" : st.done ? (st.won ? "Bugün çözdün" : "Yarın yeni kelime") : st.guesses.length ? "Devam et" : "Oyna"; }
   const st = gState(id);
   if (id === "petek"){ const p = data.game?.gunluk?.petek; const sc = (st.found || []).reduce((a, w) => a + pkScore(w), 0); return st.found?.length ? (p ? pkRank(sc, p.max) + ", " : "") + st.found.length + " kelime" : "Oyna"; }
-  return st.done ? "Bitti: " + gScore(id, st) : st.ans.length ? "Devam et" : "Oyna";
+  return "Oyna";
 };
-function gScore(id, st){
-  if (id === "rakam") return st.ans.reduce((a, x) => a + x.p, 0) + "/15";
-  return st.ans.filter(x => x.ok).length + "/5";
+function gBack(){
+  const b = el("button","g-back"); b.type = "button"; b.setAttribute("aria-label","Oyunlara dön"); b.appendChild(svgIcon("m15 5-7 7 7 7", 24)); b.onclick = () => { location.hash = "oyunlar"; }; return b;
 }
-function gHead(title, sub){
+function gHead(title, sub, clock){
   const h = el("div","gm-head"), t = el("div");
   t.append(el("h2", null, title), el("small", null, sub));
-  const back = el("button","text-btn","Oyunlar"); back.type = "button"; back.onclick = () => { location.hash = "oyunlar"; };
-  h.append(t, back); return h;
-}
-function gProg(st, total, kind){
-  const p = el("div","prog");
-  for (let i = 0; i < total; i++){
-    const a = st.ans[i];
-    const c = !a ? (i === st.ans.length ? "cur" : "") : kind === "rakam" ? "s" + a.p : (a.ok ? "ok" : "no");
-    p.appendChild(el("i", c));
-  }
-  return p;
+  h.append(gBack(), t); if (clock) h.appendChild(clock); return h;
 }
 function gNoData(top){ top.appendChild(el("p","hint","Bugünün soruları hazırlanıyor. Birkaç dakika sonra tekrar dene.")); }
-
-// Çoktan seçmeli oyunlar (Manşet Tamamla, Hangi Kaynak?)
-function renderQuiz(id){
-  const top = $("#top"), qs = gData(id), meta = GAMES.find(g => g.id === id);
-  const wrap = el("section","gm"); top.appendChild(wrap);
-  wrap.appendChild(gHead(meta.name, dateTR(data.game?.gunluk?.date || todayISO()) + " soruları"));
-  if (!qs || !qs.length) return gNoData(wrap);
-  const st = gState(id);
-  wrap.appendChild(gProg(st, qs.length));
-  if (st.ans.length >= qs.length) return gEnd(wrap, id, qs, st);
-  const i = st.ans.length, q = qs[i], card = el("div","qcard");
-  card.appendChild(el("p","lbl", "Soru " + (i + 1) + " / " + qs.length + (id === "kaynak" ? ": Bu başlığı hangi site attı?" : ": Boşluğa ne gelir?")));
-  const qp = el("p","q");
-  if (id === "manset"){ const [a, b] = q.q.split("_____"); qp.append(a, el("span","blank","?"), b); }
-  else qp.textContent = "“" + q.q + "”";
-  card.appendChild(qp);
-  const opts = el("div","opts");
-  q.o.forEach(o => {
-    const b = el("button","opt"); b.type = "button";
-    if (id === "kaynak"){ b.append(mono(o), src(o).name); } else b.textContent = o;
-    b.onclick = () => {
-      const ok = o === q.a;
-      opts.querySelectorAll(".opt").forEach((x, k) => { x.disabled = true; if (q.o[k] === q.a) x.classList.add("ok"); });
-      if (!ok) b.classList.add("no");
-      st.ans.push({ ok }); if (st.ans.length === qs.length) st.done = true; gSave(id, st);
-      const v = el("p","verdict");
-      v.append(el("b", null, ok ? "Doğru! " : "Olmadı. "), id === "kaynak" ? "Başlık " + src(q.a).name + "’ten. " : "Doğrusu: " + q.a + ". ");
-      const a = el("a", null, "Haberi oku"); a.href = q.url; a.target = "_blank"; a.rel = "noopener"; v.appendChild(a);
-      card.appendChild(v);
-      const nx = el("div","gm-next"), nb = el("button","btn", st.done ? "Sonucu gör" : "Sonraki soru"); nb.type = "button";
-      nb.onclick = () => render(); nx.appendChild(nb); card.appendChild(nx); nb.focus();
-    };
-    opts.appendChild(b);
-  });
-  card.appendChild(opts); wrap.appendChild(card);
-}
-
-// Rakam Avı
-function rakamPoints(g, a){ const e = Math.abs(g - a) / Math.max(1, Math.abs(a)); return e <= 0.05 ? 3 : e <= 0.2 ? 2 : e <= 0.5 ? 1 : 0; }
-const fmtN = n => n.toLocaleString("tr-TR", {maximumFractionDigits: 2});
-function renderRakam(){
-  const id = "rakam", top = $("#top"), qs = gData(id), meta = GAMES.find(g => g.id === id);
-  const wrap = el("section","gm"); top.appendChild(wrap);
-  wrap.appendChild(gHead(meta.name, dateTR(data.game?.gunluk?.date || todayISO()) + " soruları"));
-  if (!qs || !qs.length) return gNoData(wrap);
-  const st = gState(id);
-  wrap.appendChild(gProg(st, qs.length, "rakam"));
-  if (st.ans.length >= qs.length) return gEnd(wrap, id, qs, st);
-  const i = st.ans.length, q = qs[i], card = el("div","qcard");
-  card.appendChild(el("p","lbl", "Soru " + (i + 1) + " / " + qs.length + ": Soru işaretinin yerinde hangi sayı var?"));
-  const qp = el("p","q"); const [a, b] = q.q.split("?"); qp.append(a, el("span","num","?"), b); card.appendChild(qp);
-  const row = el("div","num-in"), inp = el("input"); inp.type = "text"; inp.inputMode = "decimal"; inp.placeholder = "Tahminin"; inp.setAttribute("aria-label","Tahminin");
-  row.appendChild(inp); if (q.unit) row.appendChild(el("span", null, q.unit));
-  const go = el("button","btn","Tahmin et"); go.type = "button"; go.style.whiteSpace = "nowrap"; row.appendChild(go);
-  inp.addEventListener("input", () => { const raw = inp.value.replace(/[^\d,]/g, ""); const [a, b] = raw.split(","); const f = a ? (+a).toLocaleString("tr-TR") : ""; inp.value = b !== undefined ? f + "," + b.slice(0, 2) : f; });
-  card.appendChild(row);
-  card.appendChild(el("p","hint","Tam isabet ya da %5 içinde 3 puan, %20 içinde 2 puan, %50 içinde 1 puan."));
-  const submit = () => {
-    const g = parseFloat(inp.value.replace(/\./g, "").replace(",", "."));
-    if (!isFinite(g)){ toast("Bir sayı yaz"); inp.focus(); return; }
-    const p = rakamPoints(g, q.a);
-    st.ans.push({ g, p }); if (st.ans.length === qs.length) st.done = true; gSave(id, st);
-    inp.disabled = true; go.disabled = true;
-    const v = el("p","verdict");
-    v.append(el("b", null, ["Uzak kaldın. ","Yaklaştın, 1 puan. ","Çok yakın, 2 puan. ","Tam isabet, 3 puan! "][p]), "Doğrusu: " + fmtN(q.a) + (q.unit ? " " + q.unit : "") + ". ");
-    const l = el("a", null, "Haberi oku"); l.href = q.url; l.target = "_blank"; l.rel = "noopener"; v.appendChild(l);
-    card.appendChild(v);
-    const nx = el("div","gm-next"), nb = el("button","btn", st.done ? "Sonucu gör" : "Sonraki soru"); nb.type = "button"; nb.onclick = () => render();
-    nx.appendChild(nb); card.appendChild(nx); nb.focus();
-  };
-  go.onclick = submit; inp.onkeydown = e => { if (e.key === "Enter") submit(); };
-  wrap.appendChild(card); setTimeout(() => inp.focus({preventScroll:true}), 50);
-}
-
-function gEnd(wrap, id, qs, st){
-  const meta = GAMES.find(g => g.id === id), box = el("div","gm-end");
-  box.appendChild(el("h3", null, "Bugünlük bu kadar"));
-  box.appendChild(el("div","big", gScore(id, st)));
-  const emo = id === "rakam" ? st.ans.map(x => ["⬜","🟨","🟩","🎯"][x.p]).join("") : st.ans.map(x => x.ok ? "🟩" : "🟥").join("");
-  box.appendChild(el("p", null, emo));
-  const ol = el("ol");
-  qs.forEach((q, i) => {
-    const li = el("li"), a = el("a", null, id === "manset" ? q.q.replace("_____", q.a) : id === "rakam" ? q.q.replace("?", fmtN(q.a)) : q.q);
-    a.href = q.url; a.target = "_blank"; a.rel = "noopener"; li.appendChild(a);
-    const s = st.ans[i]; li.appendChild(el("small", null, id === "rakam" ? "Tahminin: " + fmtN(s.g) + ", " + s.p + " puan" : id === "kaynak" ? src(q.a).name + (s.ok ? ", bildin" : ", bilemedin") : (s.ok ? "Bildin" : "Bilemedin")));
-    ol.appendChild(li);
-  });
-  box.appendChild(ol);
-  const f = el("div","wg-foot"), sh = el("button","btn","Sonucu paylaş"); sh.type = "button";
-  sh.onclick = () => shareOrCopy({ title: meta.name, text: `${meta.name}, ${dateTR(st.date)}: ${gScore(id, st)}\n${emo}`, url: SITE + "#oyun-" + id });
-  f.append(el("span","next","Yarın yeni sorular"), sh); box.appendChild(f);
-  const nf = el("div","gm-next"); nf.appendChild(nextGameBtn(id)); box.appendChild(nf);
-  wrap.appendChild(box);
-}
 
 // Petek
 const PK = { cur: "" };
@@ -2566,7 +2451,7 @@ function renderPetek(){
   fill.style.width = Math.min(100, score / p.max * 100) + "%"; bar.appendChild(fill);
   sc.append(el("b", null, pkRank(score, p.max)), bar, el("span", null, score + " puan")); wrap.appendChild(sc);
   const wd = el("div","pk-word"); wd.id = "pkWord"; wrap.appendChild(wd);
-  const drawWord = () => { wd.textContent = ""; [...PK.cur].forEach(c => wd.appendChild(el("span", c === p.center ? "c" : null, trUp(c)))); wd.appendChild(el("span","caret")); };
+  const drawWord = () => { wd.textContent = ""; [...PK.cur].forEach(c => wd.appendChild(el("span", c === p.center ? "c" : null, trUp(c)))); wd.appendChild(PK.cur ? el("span","caret") : el("span","ph","Harflere dokun")); };
   drawWord();
   const hive = el("div","hive");
   // Sivri tepeli altıgenlerden çiçek düzeni: sol üst, sağ üst, sol, orta, sağ, sol alt, sağ alt
@@ -3107,8 +2992,9 @@ function renderHarf(){
   const sideOf = {}; h.sides.forEach((sd, i) => sd.forEach(l => sideOf[l] = i));
   const used = new Set(st.words.join("") + HK.cur);
   const allLetters = h.sides.flat(), done = allLetters.every(l => new Set(st.words.join("")).has(l));
-  wrap.appendChild(el("p","hint","Kenarlardaki harflerle kelimeler kur. Aynı kenardan arka arkaya harf seçemezsin; her yeni kelime öncekinin son harfiyle başlar. 12 harfin hepsini olabildiğince az kelimeyle kullan."));
-  const wd = el("div","pk-word"); [...HK.cur].forEach(c => wd.appendChild(el("span", null, trUp(c)))); wd.appendChild(el("span","caret")); wrap.appendChild(wd);
+  const hh = el("details","ng-help"); hh.open = !store.get("hk-ogrendi", false); hh.appendChild(el("summary", null, "Nasıl oynanır?")); wrap.appendChild(hh);
+  hh.appendChild(el("p","hint","Kenarlardaki harflerle kelimeler kur. Aynı kenardan arka arkaya harf seçemezsin; her yeni kelime öncekinin son harfiyle başlar. 12 harfin hepsini olabildiğince az kelimeyle kullan."));
+  const wd = el("div","pk-word"); [...HK.cur].forEach(c => wd.appendChild(el("span", null, trUp(c)))); wd.appendChild(HK.cur ? el("span","caret") : el("span","ph","Harflere dokun")); wrap.appendChild(wd);
   wrap.appendChild(el("p","hk-chain", st.words.length ? st.words.map(trUp).join(" → ") : " "));
   // Kare ve harfler (SVG çizgilerle)
   const box = el("div","hk"); const S = 300, pad = 46, inner = S - 2 * pad;
@@ -3141,7 +3027,7 @@ function renderHarf(){
       const w = HK.cur;
       if ([...w].length < 3) return toast("En az 3 harf olmalı");
       if (!valid.has(w)) return toast("Listede yok");
-      st.words.push(w); HK.cur = ""; nySave("harf", st);
+      st.words.push(w); store.set("hk-ogrendi", true); HK.cur = ""; nySave("harf", st);
       const nowDone = allLetters.every(l => new Set(st.words.join("")).has(l));
       if (nowDone){ st.done = true; nySave("harf", st); toast(st.words.length <= 2 ? "Mükemmel! " + st.words.length + " kelime" : "Tamamladın! " + st.words.length + " kelime"); }
       render();
@@ -3160,7 +3046,7 @@ function renderHarf(){
   }
 }
 
-// ---- Nonogram: günlük resimli bulmaca (10×10) ----
+// ---- Nanogram: günlük resimli bulmaca (10×10) ----
 // Resimlerin hepsi yalnızca satır/sütun mantığıyla, tahmin gerektirmeden çözülebilecek şekilde denetlendi.
 const NG_PICS = [["Kalp", "❤️", "#E11D48", "...........###..###.##############################.########...######.....####.......##..............", "duygu"], ["Çay bardağı", "🫖", "#B45309", "..######....######.....####......####.......##.......####.....######....######..##########.########.", "mutfak"], ["Ev", "🏠", "#DC2626", "....##.......####.....######...########.##########.########..##.##.##..########..###..###..###..###.", "yapı"], ["Çam ağacı", "🌲", "#15803D", "....##.......####.....######...########...######...########.##########....##........##.......####...", "doğa"], ["Yıldız", "⭐", "#EAB308", "....##........##.......####...##########.########...######....######...###..###..##....##.##......##", "gökyüzü"], ["Hilal", "🌙", "#CA8A04", "...####.....###......###.......##.......###.......###........##........###........###........####...", "gökyüzü"], ["Kedi", "🐱", "#F97316", "#........###......#####....##############..####..##############.##.#######..####.########...######..", "hayvan"], ["Ampul", "💡", "#FACC15", "...####.....######...########..###..###..###..###...######.....####......####.......##.......####...", "eşya"], ["Lale", "🌷", "#DB2777", "..#.##.#....######....######.....####.......##........##....##..##..##.##.##.##...######......##....", "çiçek"], ["Nota", "🎵", "#7C3AED", "...######....######....#....#....#....#....#....#....#....#..###..###.####.####.####.####..##...##..", "müzik"], ["Yelkenli", "⛵", "#2563EB", "....#.........##........###.......####......#####.....#.....##########.########...######............", "deniz"], ["Mantar", "🍄", "#DC2626", "...####....########.##.####.#############.######.###########...####......####.....######............", "doğa"], ["Gülen yüz", "😊", "#F59E0B", "..######...########.##.####.####.####.#######################.######.###......##.########...######..", "duygu"], ["Kar tanesi", "❄️", "#38BDF8", "....##......#.##.#.....####....#.####.#.####################.#.####.#....####.....#.##.#......##....", "kış"], ["Şemsiye", "☂️", "#7C3AED", "....##......######...########.############.####.##....##........##........##......#.##......####....", "hava durumu"], ["Balık", "🐟", "#0EA5E9", "..............####..#..######.##.####.##############.########..######.....####......................", "hayvan"], ["Elma", "🍎", "#DC2626", "....#.........#.##....##.####..#######################################.########...######.....#..#...", "meyve"], ["Anahtar", "🔑", "#CA8A04", ".###......#####.....##.##.....#####......#######.....#######......#.##.......#.#....................", "eşya"], ["Kuş", "🐦", "#0284C7", ".............##.......####.....#.####.....#######...########...######.....####......#..#.....##.##..", "hayvan"], ["Kupa", "🏆", "#EAB308", "###########.######.##.######.#.########...######.....####.......##........##.......####.....######..", "spor"], ["Roket", "🚀", "#DC2626", "....##.......####......####......#..#......####......####.....######...##.##.##.#...##...#...#..#...", "uzay"], ["Kum saati", "⏳", "#D97706", "##########.########...######.....####.......##........##.......#..#.....#....#...########.##########", "zaman"], ["Balon", "🎈", "#E11D48", "..######...########.##############################.########...######......##........#..........#....", "kutlama"]];
 // Hafta sonu (cumartesi, pazar) büyük bulmaca: 15×15
@@ -3194,7 +3080,8 @@ function renderNonogram(){
   const P = ngPuzzle(st.date, st.pic); st.pic = P.ad;
   const wrap = el("section","gm ng2"); $("#top").appendChild(wrap);
   wrap.style.setProperty("--pic", P.c);
-  wrap.appendChild(gHead("Nonogram", dateTR(P.date) + " · " + P.N + " × " + P.N + (P.big ? " hafta sonu büyük bulmacası" : " resimli bulmaca")));
+  const clk = el("p","sd-clock");
+  wrap.appendChild(gHead("Nanogram", dateTR(P.date) + " · " + P.N + " × " + P.N + (P.big ? " hafta sonu" : ""), clk));
   if (!st.done){
     const help = el("details","ng-help"); help.append(el("summary", null, "Nasıl oynanır?"),
       el("p","hint","Satırların solundaki ve sütunların üstündeki sayılar, o sırada art arda kaç kare boyanacağını sırayla gösterir. “3 1” üç kare, en az bir boşluk, sonra bir kare demektir. Kesin boş olduğunu bildiğin karelere çarpı koy. Parmağını sürükleyerek birden çok kare boyayabilirsin. Bütün sayılar tutunca gizli resim ortaya çıkar."));
@@ -3203,7 +3090,6 @@ function renderNonogram(){
   if (st.done){
     const rv = el("div","ng2-reveal"); rv.append(el("span","ng2-emo", P.e), el("div")); rv.lastChild.append(el("small", null, "Gizli resim"), el("b", null, P.ad)); wrap.appendChild(rv);
   } else if (P.k) wrap.appendChild(el("p","ng2-hint", "İpucu: resim " + P.k + " ile ilgili"));
-  const clk = el("p","sd-clock"); wrap.appendChild(clk);
   const tick = () => { const s0 = st.start ? Math.floor(((st.end || Date.now()) - st.start) / 1000) : 0; clk.textContent = "⏱ " + String(Math.floor(s0 / 60)).padStart(2,"0") + ":" + String(s0 % 60).padStart(2,"0"); };
   tick(); clearInterval(NG.timer); if (!st.done && st.start) NG.timer = setInterval(() => { if (view === "oyun-nonogram") tick(); else clearInterval(NG.timer); }, 1000);
 
@@ -3279,7 +3165,7 @@ function renderNonogram(){
     const endBox = el("div","gm-end"); endBox.append(el("h3", null, "Çözdün!"), el("div","big", t));
     if (st.checks) endBox.appendChild(el("p","hint", st.checks + " kez kontrol ettin."));
     const f = el("div","wg-foot"), sh = el("button","btn","Sonucu paylaş"); sh.type = "button";
-    sh.onclick = () => shareOrCopy({ title: "Nonogram", text: `Harman Nonogram, ${dateTR(P.date)}: gizli resmi ${t}’de buldum 🖼️${st.checks ? "" : " (kontrolsüz)"}`, url: SITE + "#oyun-nonogram" });
+    sh.onclick = () => shareOrCopy({ title: "Nanogram", text: `Harman Nanogram, ${dateTR(P.date)}: gizli resmi ${t}’de buldum 🖼️${st.checks ? "" : " (kontrolsüz)"}`, url: SITE + "#oyun-nonogram" });
     f.append(el("span","next","Yarın yeni resim"), sh); endBox.appendChild(f);
     const nf = el("div","gm-next"); nf.appendChild(nextGameBtn("nonogram")); endBox.appendChild(nf);
     wrap.appendChild(endBox);
@@ -3290,12 +3176,11 @@ function renderNonogram(){
 const SD = { sel: -1, timer: null };
 function renderSudoku(){
   const top = $("#top"), wrap = el("section","gm"); top.appendChild(wrap);
-  const n = nytData(); wrap.appendChild(gHead("Sudoku", n ? dateTR(n.date) + " bulmacası" : ""));
+  const n = nytData(), clk = el("p","sd-clock"); wrap.appendChild(gHead("Sudoku", n ? dateTR(n.date) + " bulmacası" : "", clk));
   if (!n?.sudoku) return gNoData(wrap);
   const puz = n.sudoku.p, st = nyState("sudoku");
   st.v = st.v || puz.split("").map(Number); if (!st.start) st.start = Date.now(); nySave("sudoku", st);
   const sol = gDec(n.sudoku.s).split("").map(Number);
-  const clk = el("p","sd-clock"); wrap.appendChild(clk);
   const tick = () => { const sec = Math.floor(((st.end || Date.now()) - st.start) / 1000); clk.textContent = "⏱ " + String(Math.floor(sec / 60)).padStart(2,"0") + ":" + String(sec % 60).padStart(2,"0"); };
   tick(); clearInterval(SD.timer); if (!st.done) SD.timer = setInterval(() => { if (view === "oyun-sudoku") tick(); else clearInterval(SD.timer); }, 1000);
   const conflict = i => { const v = st.v[i]; if (!v) return false; const R = Math.floor(i / 9), C = i % 9, b = Math.floor(R / 3) * 27 + Math.floor(C / 3) * 3;
@@ -3350,7 +3235,7 @@ document.addEventListener("keydown", e => {
 const MB = { sel: -1, dir: "y", timer: null };
 function renderMini(){
   const top = $("#top"), wrap = el("section","gm"); top.appendChild(wrap);
-  const n = nytData(); wrap.appendChild(gHead("Mini Bulmaca", n ? dateTR(n.date) + " bulmacası" : ""));
+  const n = nytData(), clk = el("p","sd-clock"); wrap.appendChild(gHead("Mini Bulmaca", n ? dateTR(n.date) + " bulmacası" : "", clk));
   if (!n?.mini) return gNoData(wrap);
   const m = n.mini, sol = gDec(m.s).split(""), st = nyState("mini");
   st.v = st.v || Array(25).fill(""); st.bad = st.bad || []; if (!st.start) st.start = Date.now(); nySave("mini", st);
@@ -3358,7 +3243,6 @@ function renderMini(){
   if (MB.sel < 0 || black.has(MB.sel)){ MB.sel = m.across[0].cells.find(c => !st.v[c]) ?? m.across[0].cells[0]; MB.dir = "y"; }
   const wordOf = (cell, d) => words.find(w => w.d === d && w.cells.includes(cell)) || words.find(w => w.cells.includes(cell));
   let cur = wordOf(MB.sel, MB.dir); MB.dir = cur.d;
-  const clk = el("p","sd-clock"); wrap.appendChild(clk);
   const tick = () => { const sec = Math.floor(((st.end || Date.now()) - st.start) / 1000); clk.textContent = "⏱ " + String(Math.floor(sec / 60)).padStart(2,"0") + ":" + String(sec % 60).padStart(2,"0"); };
   tick(); clearInterval(MB.timer); if (!st.done) MB.timer = setInterval(() => { if (view === "oyun-mini") tick(); else clearInterval(MB.timer); }, 1000);
   const g = el("div","mb"); g.setAttribute("role","grid"); g.setAttribute("aria-label","Mini bulmaca");

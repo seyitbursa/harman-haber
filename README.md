@@ -33,16 +33,12 @@ Sunucu, veritabanı ya da ücretli servis yok. Repo **public** olduğu sürece G
 - **Paylaş ve haber menüsü:** Her haberin yanında Kaydet, Paylaş (telefonda paylaşım menüsü, bilgisayarda bağlantıyı kopyalar; başlık ve “Özü” cümlesiyle; birden çok kaynağın verdiği haberde sitedeki karşılaştırma, tek kaynaklı haberde yayıncının bağlantısı) ve “…” menüsü: kaynağında aç, konuya git, okundu/okunmadı, bu kaynağı gizle, özette hata bildir. Hata bildirimleri `feeds.json` içindeki `notify.reportTopic` ntfy konusuna gider.
 - **Oyunlar / Kelime Harmanı:** Wordle benzeri günlük Türkçe kelime oyunu (`#oyun-kelime`). Günün kelimesi, son 36 saatin haberlerinde en az iki farklı haberde geçen 5 harfli sözlük kelimelerinden seçilir (`scripts/wordgame.mjs`); gün boyunca sabit kalır ve son 120 gün içinde tekrar etmez. Çözünce kelimenin geçtiği haberler gösterilir. İstatistik ve seri bilgisi okuyucunun cihazında tutulur. Kelime listesi `public/games/kelimeler.json`, Vikisözlük’ten derlenmiştir (CC BY-SA 4.0).
 - **Diğer günlük oyunlar** (`scripts/games.mjs`, Türkiye saatiyle günde bir kez üretilir):
-  - **Manşet Tamamla:** Günün manşetlerinden gizlenen bir kelime ya da özel isim, dört seçenekle.
-  - **Rakam Avı:** Başlıktaki sayı gizlenir; %5, %20, %50 yakınlığa göre 3/2/1 puan.
-  - **Hangi Kaynak?:** Tek kaynaklı bir başlığı hangi sitenin attığı, dört seçenekle.
   - **Petek:** 7 harf, ortadaki harf zorunlu; en az 4 harfli kelimeler, 7 harfin hepsini kullanan kelimeye +7 puan. Sözlük `data/sozluk.json` (Vikisözlük, CC BY-SA 4.0).
-  Ölüm, kaza, şiddet gibi acı haberler oyun sorusu olarak seçilmez.
 - **NYT Games tarzı oyunlar** (`scripts/games2.mjs`):
   - **Bağlantılar:** 16 kelime, 4 grup. Kolay üç grup Gemini ile (günün rastgele seçilen kategorileriyle) üretilir ve ikinci bir istekle denetlenir; zor grup kodla kesin doğru olarak üretilir (haberlerde geçen kelimelerin içine saklanmış hayvan, sayı ya da renk adları).
   - **Harf Kutusu:** 4 kenar × 3 harf; iki kelimelik bir çözümü garanti edecek şekilde sözlükten algoritmayla kurulur, geçerli kelime listesi bulmacayla birlikte gönderilir.
   - **Sudoku:** Tarihe göre tohumlanan, tek çözümlü, 30 ipuçlu günlük bulmaca.
-  - **Nonogram:** 10×10 günlük resimli bulmaca; 23 elle çizilmiş resimden biri (oyun başında konu ipucu, çözülünce ızgarasız resim ve büyük resim adı) (hepsi yalnızca satır/sütun mantığıyla, tahmin gerektirmeden çözülebilir olarak denetlendi). Sürükleyerek boyama, çarpı aracı, geri alma, kontrol, süre; çözülünce resim renkli ortaya çıkar.
+  - **Nanogram:** 10×10 günlük resimli bulmaca; 23 elle çizilmiş resimden biri (oyun başında konu ipucu, çözülünce ızgarasız resim ve büyük resim adı) (hepsi yalnızca satır/sütun mantığıyla, tahmin gerektirmeden çözülebilir olarak denetlendi). Sürükleyerek boyama, çarpı aracı, geri alma, kontrol, süre; çözülünce resim renkli ortaya çıkar.
   - **Mini Bulmaca:** 5×5 çengel bulmaca (`scripts/mini.mjs`). Izgara, köşe siyah kare desenlerinden biriyle, sık kullanılan sözlük kelimelerinden (`data/mini-kelimeler.json`; sıklık verisi hermitdave/FrequencyWords, MIT) geri izleme algoritmasıyla doldurulur; kaba ve kırıcı kelimeler hariç tutulur. İpuçlarını Gemini yazar; eksik ipucu varsa o gün bulmaca yayınlanmaz.
 - **Yapay zekâ sekmesi:** Tüm kaynaklardan başlığında ya da özetinde yapay zekâ geçen haberler (yapay zekâ, ChatGPT, OpenAI, Gemini, Claude, Anthropic, Copilot, deepfake vb.).
 - **Şehrim:** Önce ülke seçilir (varsayılan Türkiye). Türkiye’de 81 il listesinden, diğer ülkelerde Open-Meteo şehir aramasıyla (Türkçe adlarla: Londra, Moskova) seçilen şehir için Open-Meteo’dan hava durumu (anlık ve 5 günlük) ve ulusal kaynaklarda şehrin adı geçen haberler. Seçim cihazda saklanır.
@@ -93,8 +89,8 @@ Ayarlar → Görünüm → Okuma: dört yazı boyutu (Küçük %90, Normal, Büy
 
 ## Oyun ekleri
 
-- **Haftalık sıralama**: isteğe bağlı, takma adla. Bitirilen her oyun puan getirir (Kelime Harmanı az denemede, Bağlantılar az hatayla, Nonogram hızlı ve kontrolsüz çözünce daha çok). Worker `/skor` ve `/lider`, D1 `skor` tablosu; ISO haftası (pazartesi sıfırlanır).
-- **Hafta sonu Nonogram 15×15**: cumartesi ve pazar günleri 12 resimlik ayrı havuzdan (hepsi tahminsiz çözülebilir), 5 Aralık 2026’dan itibaren.
+- **Haftalık sıralama**: isteğe bağlı, takma adla. Bitirilen her oyun puan getirir (Kelime Harmanı az denemede, Bağlantılar az hatayla, Nanogram hızlı ve kontrolsüz çözünce daha çok). Worker `/skor` ve `/lider`, D1 `skor` tablosu; ISO haftası (pazartesi sıfırlanır).
+- **Hafta sonu Nanogram 15×15**: cumartesi ve pazar günleri 12 resimlik ayrı havuzdan (hepsi tahminsiz çözülebilir), 5 Aralık 2026’dan itibaren.
 
 ## Kültür sanat
 

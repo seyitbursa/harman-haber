@@ -37,7 +37,7 @@ Sunucu, veritabanı ya da ücretli servis yok. Repo **public** olduğu sürece G
 - **NYT Games tarzı oyunlar** (`scripts/games2.mjs`):
   - **Bağlantılar:** 16 kelime, 4 grup. Kolay üç grup Gemini ile (günün rastgele seçilen kategorileriyle) üretilir ve ikinci bir istekle denetlenir; zor grup kodla kesin doğru olarak üretilir (haberlerde geçen kelimelerin içine saklanmış hayvan, sayı ya da renk adları).
   - **Harf Kutusu:** 4 kenar × 3 harf; iki kelimelik bir çözümü garanti edecek şekilde sözlükten algoritmayla kurulur, geçerli kelime listesi bulmacayla birlikte gönderilir.
-  - **Sudoku:** Tarihe göre tohumlanan, tek çözümlü, 30 ipuçlu günlük bulmaca.
+  - **Sudoku:** Tarihe göre tohumlanan, tek çözümlü, 30 ipuçlu günlük bulmaca; küçük aday notları ve geri alma.
   - **Nanogram:** 10×10 günlük resimli bulmaca; 23 elle çizilmiş resimden biri (oyun başında konu ipucu, çözülünce ızgarasız resim ve büyük resim adı) (hepsi yalnızca satır/sütun mantığıyla, tahmin gerektirmeden çözülebilir olarak denetlendi). Sürükleyerek boyama, çarpı aracı, geri alma, kontrol, süre; çözülünce resim renkli ortaya çıkar.
   - **Mini Bulmaca:** 5×5 çengel bulmaca (`scripts/mini.mjs`). Izgara, köşe siyah kare desenlerinden biriyle, sık kullanılan sözlük kelimelerinden (`data/mini-kelimeler.json`; sıklık verisi hermitdave/FrequencyWords, MIT) geri izleme algoritmasıyla doldurulur; kaba ve kırıcı kelimeler hariç tutulur. İpuçlarını Gemini yazar; eksik ipucu varsa o gün bulmaca yayınlanmaz.
 - **Yapay zekâ sekmesi:** Tüm kaynaklardan başlığında ya da özetinde yapay zekâ geçen haberler (yapay zekâ, ChatGPT, OpenAI, Gemini, Claude, Anthropic, Copilot, deepfake vb.).
@@ -89,6 +89,8 @@ Ayarlar → Görünüm → Okuma: dört yazı boyutu (Küçük %90, Normal, Büy
 
 ## Oyun ekleri
 
+- **Günlük seri** (`gk-seri`): o gün en az bir oyun bitirince uzar, oyun listesinin başında görünür.
+- **Süre**: Sudoku, Mini Bulmaca ve Nanogram’da yalnızca oyun ekranı açık ve görünürken işler (`st.ms`).
 - **Haftalık sıralama**: isteğe bağlı, takma adla. Bitirilen her oyun puan getirir (Kelime Harmanı az denemede, Bağlantılar az hatayla, Nanogram hızlı ve kontrolsüz çözünce daha çok). Worker `/skor` ve `/lider`, D1 `skor` tablosu; ISO haftası (pazartesi sıfırlanır).
 - **Hafta sonu Nanogram 15×15**: cumartesi ve pazar günleri 12 resimlik ayrı havuzdan (hepsi tahminsiz çözülebilir), 5 Aralık 2026’dan itibaren.
 

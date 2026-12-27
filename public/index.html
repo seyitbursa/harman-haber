@@ -662,6 +662,7 @@ body.in-game .tabs,body.in-play .newbar{display:none}
 .g-top{background:var(--surface);border-radius:16px;box-shadow:0 1px 0 var(--line);padding:16px;margin-top:12px}
 .g-top h2{font-family:var(--head);font-weight:800;font-stretch:85%;font-size:calc(26px*var(--fs,1));margin:0}
 .g-top p{margin:2px 0 0;color:var(--ink-2);font-size:calc(14.5px*var(--fs,1))}
+.g-top .g-streak{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-top:8px;font-size:calc(13.5px*var(--fs,1))} .g-streak b{color:var(--ink);font-size:calc(16px*var(--fs,1))}
 .g-prog{display:flex;gap:6px;margin:12px 0 0}
 .g-prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}
 .g-prog i.on{background:var(--k-correct)}
@@ -722,6 +723,10 @@ body.in-game footer{display:none}
 .sd-clock{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2);font-weight:700;margin:0 0 6px}
 .sd{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,440px);margin:0 auto;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--surface)}
 .sd-c{aspect-ratio:1;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);color:var(--accent);font-family:var(--head);font-weight:700;font-size:calc(clamp(16px,5vw,24px)*var(--fs,1));cursor:pointer;padding:0}
+.sd-n{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;padding:1px;box-sizing:border-box}
+.sd-n i{display:grid;place-items:center;font:600 calc(clamp(9px,2.5vw,12px)*var(--fs,1))/1 var(--body);color:var(--ink-2)}
+.sd-tools{width:min(100%,440px);margin-top:12px} .sd-tools + .sd-pad{margin-top:8px}
+.sd-tools button{height:44px;font-size:calc(15px*var(--fs,1))} .sd-tools button:disabled{opacity:.45}
 .sd-c.gv{color:var(--ink);font-weight:800}
 .sd-c.br{border-right:2px solid var(--ink)} .sd-c.bb{border-bottom:2px solid var(--ink)}
 .sd-c.rel{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
@@ -2102,6 +2107,16 @@ function khLoad(){
   const st = store.get("kh-state", null);
   return st && st.date === g.date ? st : { date: g.date, guesses: [], done: false, won: false };
 }
+// Günlük seri: o gün en az bir oyun bitirmek yeter; Kelime Harmanı'nın eski serisi başlangıç sayılır
+const dayBefore = d => new Date(Date.parse(d + "T12:00:00Z") - 864e5).toISOString().slice(0, 10);
+function playStreak(){
+  const kh = khStats(), s = store.get("gk-seri", null) || { n: kh.last ? kh.streak : 0, best: kh.best || 0, last: kh.last || null };
+  const days = GAMES.filter(g => gDone(g.id)).map(g => g.id === "nonogram" ? todayISO() : g.id === "kelime" ? data.game?.kelime?.date : g.id === "petek" ? data.game?.gunluk?.date : nytData()?.date).filter(Boolean);
+  [...new Set(days)].sort().forEach(d => { if (s.last && d <= s.last) return; s.n = s.last === dayBefore(d) ? s.n + 1 : 1; s.last = d; });
+  s.best = Math.max(s.best, s.n); store.set("gk-seri", s);
+  const t = todayISO(), today = s.last === t;
+  return { n: today || s.last === dayBefore(t) ? s.n : 0, best: s.best, today };
+}
 const khSave = () => store.set("kh-state", khState);
 const khStats = () => store.get("kh-stats", { played: 0, won: 0, streak: 0, best: 0, dist: [0,0,0,0,0,0], last: null });
 function khEval(guess, ans){
@@ -2131,7 +2146,7 @@ function renderGames(){
   const top = $("#top"), feed = $("#feed");
   top.textContent = ""; feed.classList.remove("skel"); feed.textContent = "";
   $("#feedHead").hidden = true; $("#ticker").hidden = true;
-  clearInterval(KH.timer);
+  clearInterval(KH.timer); playStreak();
   // Kaldırılan bir oyunun eski bağlantısı oyun listesini açar
   if (view !== "oyunlar" && !GAMES.some(g => "oyun-" + g.id === view)){ view = "oyunlar"; history.replaceState(history.state, "", "#oyunlar"); placeHash = location.hash; document.body.classList.remove("in-play"); }
   if (view === "oyunlar"){
@@ -2149,12 +2164,13 @@ function renderGames(){
     });
     const tick = () => { cd.textContent = "Yeni oyunlara " + nextMidnightTxt(); };
     tick(); KH.timer = setInterval(tick, 1000);
-    const stats = khStats();
+    const sr = playStreak();
+    const sl = el("p","g-streak"); sl.append(el("b", null, sr.n ? "🔥 " + sr.n + " günlük seri" : "🔥 Seri başlat"), sr.today ? (sr.best > sr.n ? "En uzun serin: " + sr.best + " gün" : "Bugün tamam, yarın devam et") : sr.n ? "Sürdürmek için bugün bir oyun bitir" : "Her gün en az bir oyun bitir");
+    ht.after(sl);
     GAMES.forEach(gm => {
       const c = el("button","game-card" + (gDone(gm.id) ? " done" : "")); c.type = "button";
       const gi = el("span","gi g-" + gm.id); gi.setAttribute("aria-hidden","true"); gi.textContent = GAME_ICON[gm.id];
       const t = el("div","gt"); t.append(el("h3", null, gm.name), el("p", null, gm.desc));
-      if (gm.id === "kelime" && stats.streak > 1) t.appendChild(el("small", null, "🔥 " + stats.streak + " günlük seri"));
       const st = gStatus(gm.id), s2 = el("span","st " + (gDone(gm.id) ? "ok" : st === "Oyna" ? "new" : "go"), gDone(gm.id) ? "✓ " + st.replace(/^Bitti: /, "") : st);
       c.append(gi, t, s2); c.onclick = () => { location.hash = "oyun-" + gm.id; };
       c.setAttribute("aria-label", gm.name + ". " + gm.desc + " Durum: " + st);
@@ -2309,7 +2325,7 @@ function khShareText(){
   return `Kelime Harmanı, ${dateTR(khState.date)}: ${khState.won ? khState.guesses.length : "X"}/6\n${rows}`;
 }
 function khResult(scroll){
-  document.getElementById("wgResult")?.remove();
+  document.getElementById("wgResult")?.remove(); playStreak();
   const ans = khAnswer(), st = khStats(), box = el("section","wg-result"); box.id = "wgResult";
   box.appendChild(el("h3", null, khState.won ? "Tebrikler!" : "Bu sefer olmadı"));
   const a = el("div","ans", trUp(ans)); box.appendChild(a);
@@ -2379,6 +2395,18 @@ const GAMES = [
   {id:"sudoku", name:"Sudoku", desc:"Günün 9×9 rakam bulmacası."},
   {id:"mini", name:"Mini Bulmaca", desc:"5×5 çengel bulmaca, birkaç dakikada biter."}
 ];
+// Oyun süresi yalnızca oyun ekranı açık ve görünürken işler (st.ms); eski kayıtlarda başlangıç-bitiş farkı kullanılır
+const playMs = st => st.ms ?? (st.start && st.end ? st.end - st.start : 0);
+const clockTxt = ms => { const s0 = Math.floor(ms / 1000); return String(Math.floor(s0 / 60)).padStart(2,"0") + ":" + String(s0 % 60).padStart(2,"0"); };
+let playTimer = null;
+function playClock(clk, st, id, save){
+  clearInterval(playTimer); let last = Date.now();
+  const show = () => { clk.textContent = "⏱ " + clockTxt(playMs(st)); };
+  show(); if (st.done) return;
+  st.ms = st.ms || 0;
+  const add = () => { const now = Date.now(), d = now - last; last = now; if (st.done || !st.start || document.hidden || d > 5000) return; st.ms += d; };
+  playTimer = setInterval(() => { if (view !== "oyun-" + id || !clk.isConnected) return clearInterval(playTimer); add(); show(); if (st.start && !st.done && !document.hidden) save(); }, 1000);
+}
 const gDec = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.split("").reverse().join("")), c => c.charCodeAt(0))));
 const gData = id => { const g = data.game?.gunluk; if (!g || !g[id]) return null; try { return id === "petek" ? g.petek : gDec(g[id]); } catch(e){ return null; } };
 const gState = id => { const d = data.game?.gunluk?.date, st = store.get("g-" + id, null); return st && st.date === d ? st : { date: d, ans: [], done: false }; };
@@ -3076,7 +3104,7 @@ function ngLineOk(cells, idxs, clue){ const line = idxs.map(i => cells[i] === "1
 function renderNonogram(){
   const st = nonogramState(todayISO());
   // Bu güncellemeden önce başlanmış bugünkü oyun: bitmişse eski resmin adıyla göster, bitmemişse yeni resimle sıfırla
-  if (!st.pic){ if (st.done) st.pic = "Kar tanesi"; else if (/[12]/.test(st.cells)){ st.cells = "0".repeat(st.cells.length); st.start = null; } }
+  if (!st.pic){ if (st.done) st.pic = "Kar tanesi"; else if (/[12]/.test(st.cells)){ st.cells = "0".repeat(st.cells.length); st.start = null; st.ms = 0; } }
   const P = ngPuzzle(st.date, st.pic); st.pic = P.ad;
   const wrap = el("section","gm ng2"); $("#top").appendChild(wrap);
   wrap.style.setProperty("--pic", P.c);
@@ -3090,8 +3118,7 @@ function renderNonogram(){
   if (st.done){
     const rv = el("div","ng2-reveal"); rv.append(el("span","ng2-emo", P.e), el("div")); rv.lastChild.append(el("small", null, "Gizli resim"), el("b", null, P.ad)); wrap.appendChild(rv);
   } else if (P.k) wrap.appendChild(el("p","ng2-hint", "İpucu: resim " + P.k + " ile ilgili"));
-  const tick = () => { const s0 = st.start ? Math.floor(((st.end || Date.now()) - st.start) / 1000) : 0; clk.textContent = "⏱ " + String(Math.floor(s0 / 60)).padStart(2,"0") + ":" + String(s0 % 60).padStart(2,"0"); };
-  tick(); clearInterval(NG.timer); if (!st.done && st.start) NG.timer = setInterval(() => { if (view === "oyun-nonogram") tick(); else clearInterval(NG.timer); }, 1000);
+  playClock(clk, st, "nonogram", () => store.set("g-nonogram", st));
 
   // Tahta: sol üst boş köşe, üstte sütun ipuçları, solda satır ipuçları
   const board = el("div","ng2-board" + (st.done ? " solved" : ""));
@@ -3120,7 +3147,7 @@ function renderNonogram(){
   paint();
   const save = () => {
     const filled = st.cells.replace(/2/g, "0");
-    if (filled === P.sol && !st.done){ st.done = true; st.end = Date.now(); clearInterval(NG.timer); store.set("g-nonogram", st); toast("Tebrikler! Resim: " + P.e + " " + P.ad); render(); return; }
+    if (filled === P.sol && !st.done){ st.done = true; st.end = Date.now(); store.set("g-nonogram", st); toast("Tebrikler! Resim: " + P.e + " " + P.ad); render(); return; }
     store.set("g-nonogram", st);
   };
   if (!st.done){
@@ -3130,7 +3157,7 @@ function renderNonogram(){
     board.addEventListener("pointerdown", ev => {
       const i = cellAt(ev.clientX, ev.clientY); if (i === null) return;
       ev.preventDefault(); board.setPointerCapture(ev.pointerId);
-      if (!st.start){ st.start = Date.now(); NG.timer = setInterval(() => { if (view === "oyun-nonogram") tick(); else clearInterval(NG.timer); }, 1000); }
+      if (!st.start) st.start = Date.now();
       NG.hist.push(st.cells); if (NG.hist.length > 80) NG.hist.shift();
       const cur = st.cells[i], want = NG.tool === 1 ? (cur === "1" ? "0" : "1") : (cur === "2" ? "0" : "2");
       NG.drag = { i0: i, want, from: cur, axis: null };
@@ -3161,7 +3188,7 @@ function renderNonogram(){
     const clr = el("button","btn ghost","Temizle"); clr.type = "button"; clr.onclick = () => { if (!confirm("Tahta temizlensin mi?")) return; NG.hist.push(st.cells); st.cells = "0".repeat(P.N * P.N); NG.flash = null; store.set("g-nonogram", st); paint(); };
     acts.append(undo, chk, clr); wrap.appendChild(acts);
   } else {
-    const sec = Math.floor((st.end - st.start) / 1000), t = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+    const sec = Math.floor(playMs(st) / 1000), t = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
     const endBox = el("div","gm-end"); endBox.append(el("h3", null, "Çözdün!"), el("div","big", t));
     if (st.checks) endBox.appendChild(el("p","hint", st.checks + " kez kontrol ettin."));
     const f = el("div","wg-foot"), sh = el("button","btn","Sonucu paylaş"); sh.type = "button";
@@ -3173,16 +3200,15 @@ function renderNonogram(){
 }
 
 // Sudoku
-const SD = { sel: -1, timer: null };
+const SD = { sel: -1, note: false, hist: [], date: null };
 function renderSudoku(){
   const top = $("#top"), wrap = el("section","gm"); top.appendChild(wrap);
   const n = nytData(), clk = el("p","sd-clock"); wrap.appendChild(gHead("Sudoku", n ? dateTR(n.date) + " bulmacası" : "", clk));
   if (!n?.sudoku) return gNoData(wrap);
   const puz = n.sudoku.p, st = nyState("sudoku");
-  st.v = st.v || puz.split("").map(Number); if (!st.start) st.start = Date.now(); nySave("sudoku", st);
+  st.v = st.v || puz.split("").map(Number); st.n = st.n || Array(81).fill(""); if (!st.start) st.start = Date.now(); nySave("sudoku", st);
   const sol = gDec(n.sudoku.s).split("").map(Number);
-  const tick = () => { const sec = Math.floor(((st.end || Date.now()) - st.start) / 1000); clk.textContent = "⏱ " + String(Math.floor(sec / 60)).padStart(2,"0") + ":" + String(sec % 60).padStart(2,"0"); };
-  tick(); clearInterval(SD.timer); if (!st.done) SD.timer = setInterval(() => { if (view === "oyun-sudoku") tick(); else clearInterval(SD.timer); }, 1000);
+  playClock(clk, st, "sudoku", () => nySave("sudoku", st));
   const conflict = i => { const v = st.v[i]; if (!v) return false; const R = Math.floor(i / 9), C = i % 9, b = Math.floor(R / 3) * 27 + Math.floor(C / 3) * 3;
     for (let k = 0; k < 9; k++){ const a = R * 9 + k, c = k * 9 + C, d = b + Math.floor(k / 3) * 9 + k % 3; if ((a !== i && st.v[a] === v) || (c !== i && st.v[c] === v) || (d !== i && st.v[d] === v)) return true; } return false; };
   const g = el("div","sd"); g.setAttribute("role","grid"); g.setAttribute("aria-label","Sudoku tablosu");
@@ -3191,22 +3217,39 @@ function renderSudoku(){
     const R = Math.floor(i / 9), C = i % 9, given = puz[i] !== "0";
     const c = el("button","sd-c" + (given ? " gv" : "") + (i === sel ? " sel" : "") + (sel >= 0 && (Math.floor(sel / 9) === R || sel % 9 === C || (Math.floor(sel / 27) === Math.floor(R / 3) && Math.floor(sel % 9 / 3) === Math.floor(C / 3))) ? " rel" : "") + (sv && st.v[i] === sv ? " same" : "") + (conflict(i) ? " bad" : "") + (C % 3 === 2 && C < 8 ? " br" : "") + (R % 3 === 2 && R < 8 ? " bb" : ""), st.v[i] ? String(st.v[i]) : "");
     c.type = "button"; c.setAttribute("aria-label", `${R + 1}. satır ${C + 1}. sütun: ${st.v[i] || "boş"}${given ? ", verilen" : ""}`);
+    if (!st.v[i] && st.n[i]){ const ns = el("span","sd-n"); for (let d = 1; d <= 9; d++) ns.appendChild(el("i", null, st.n[i].includes(String(d)) ? String(d) : "")); c.appendChild(ns); c.setAttribute("aria-label", `${R + 1}. satır ${C + 1}. sütun: boş, notlar ${[...st.n[i]].join(" ")}`); }
     c.onclick = () => { SD.sel = i; render(); };
     g.appendChild(c);
   }
   wrap.appendChild(g);
   const put = v => { if (st.done || SD.sel < 0 || puz[SD.sel] !== "0") return; st.v[SD.sel] = v; 
-    if (st.v.every((x, k) => x === sol[k])){ st.done = true; st.end = Date.now(); clearInterval(SD.timer); toast("Tebrikler, çözdün!"); }
+    if (st.v.every((x, k) => x === sol[k])){ st.done = true; st.end = Date.now(); toast("Tebrikler, çözdün!"); }
     nySave("sudoku", st); render(); };
-  SD.put = put;
+  // Not modu: boş kareye birden çok küçük aday rakam yazılır; rakam yazınca ilgili satır, sütun ve kutudaki aynı notlar silinir
+  const place = v => {
+    const i = SD.sel; if (st.done || i < 0 || puz[i] !== "0") return;
+    if (SD.date !== st.date){ SD.date = st.date; SD.hist = []; }
+    if (SD.note && v && st.v[i]) return toast("Not almak için kareyi önce boşalt");
+    if (!v && !st.v[i] && !st.n[i]) return;
+    SD.hist.push({ v: [...st.v], n: [...st.n] }); if (SD.hist.length > 200) SD.hist.shift();
+    if (SD.note && v){ const has = st.n[i].includes(String(v)); st.n[i] = has ? st.n[i].replace(String(v), "") : [...st.n[i], String(v)].sort().join(""); nySave("sudoku", st); return render(); }
+    st.n[i] = "";
+    if (v) for (let k = 0; k < 81; k++) if (Math.floor(k / 9) === Math.floor(i / 9) || k % 9 === i % 9 || (Math.floor(k / 27) === Math.floor(i / 27) && Math.floor(k % 9 / 3) === Math.floor(i % 9 / 3))) st.n[k] = st.n[k].replace(String(v), "");
+    put(v);
+  };
+  const undo = () => { const h = SD.date === st.date && SD.hist.pop(); if (!h || st.done) return; st.v = h.v; st.n = h.n; nySave("sudoku", st); render(); };
+  SD.put = place;
   if (!st.done){
     const pad = el("div","sd-pad");
-    for (let v = 1; v <= 9; v++){ const b = el("button","key", String(v)); b.type = "button"; const left = 9 - st.v.filter(x => x === v).length; if (left <= 0) b.classList.add("a"); b.onclick = () => put(v); pad.appendChild(b); }
-    const er = el("button","key wide","Sil"); er.type = "button"; er.onclick = () => put(0); pad.appendChild(er);
-    wrap.appendChild(pad);
-    wrap.appendChild(el("p","hint","Bir kutuya dokun, sonra rakamı seç. Çakışan rakamlar kırmızıyla gösterilir. Bilgisayarda klavyeyle de oynayabilirsin."));
+    for (let v = 1; v <= 9; v++){ const b = el("button","key", String(v)); b.type = "button"; const left = 9 - st.v.filter(x => x === v).length; if (left <= 0) b.classList.add("a"); b.onclick = () => place(v); pad.appendChild(b); }
+    const er = el("button","key wide","Sil"); er.type = "button"; er.onclick = () => place(0); pad.appendChild(er);
+    const tools = el("div","ng2-tools sd-tools"), nt = el("button", null, SD.note ? "✎ Not açık" : "✎ Not al"), un = el("button", null, "↶ Geri al");
+    nt.type = un.type = "button"; nt.setAttribute("aria-pressed", SD.note ? "true" : "false"); nt.onclick = () => { SD.note = !SD.note; render(); };
+    un.disabled = !(SD.date === st.date && SD.hist.length); un.onclick = undo; tools.append(nt, un);
+    wrap.append(tools, pad);
+    wrap.appendChild(el("p","hint","Bir kutuya dokun, sonra rakamı seç. Çakışan rakamlar kırmızı olur. “Not al” açıkken rakamlar küçük aday olarak yazılır."));
   } else {
-    const sec = Math.floor((st.end - st.start) / 1000), t = Math.floor(sec / 60) + " dk " + (sec % 60) + " sn";
+    const sec = Math.floor(playMs(st) / 1000), t = Math.floor(sec / 60) + " dk " + (sec % 60) + " sn";
     const end = el("div","gm-end"); end.append(el("h3", null, "Tebrikler!"), el("div","big", t));
     const f = el("div","wg-foot"), sh = el("button","btn","Sonucu paylaş"); sh.type = "button";
     sh.onclick = () => shareOrCopy({ title: "Sudoku", text: `Harman Sudoku, ${dateTR(st.date)}: ${t} 🧩`, url: SITE + "#oyun-sudoku" });
@@ -3243,8 +3286,7 @@ function renderMini(){
   if (MB.sel < 0 || black.has(MB.sel)){ MB.sel = m.across[0].cells.find(c => !st.v[c]) ?? m.across[0].cells[0]; MB.dir = "y"; }
   const wordOf = (cell, d) => words.find(w => w.d === d && w.cells.includes(cell)) || words.find(w => w.cells.includes(cell));
   let cur = wordOf(MB.sel, MB.dir); MB.dir = cur.d;
-  const tick = () => { const sec = Math.floor(((st.end || Date.now()) - st.start) / 1000); clk.textContent = "⏱ " + String(Math.floor(sec / 60)).padStart(2,"0") + ":" + String(sec % 60).padStart(2,"0"); };
-  tick(); clearInterval(MB.timer); if (!st.done) MB.timer = setInterval(() => { if (view === "oyun-mini") tick(); else clearInterval(MB.timer); }, 1000);
+  playClock(clk, st, "mini", () => nySave("mini", st));
   const g = el("div","mb"); g.setAttribute("role","grid"); g.setAttribute("aria-label","Mini bulmaca");
   for (let i = 0; i < 25; i++){
     if (black.has(i)){ g.appendChild(el("div","mb-c blk")); continue; }
@@ -3262,7 +3304,7 @@ function renderMini(){
     if (ch === "⌫"){ if (!st.v[MB.sel] && k > 0) MB.sel = w.cells[k - 1]; st.v[MB.sel] = ""; }
     else { st.v[MB.sel] = ch; st.bad = st.bad.filter(x => x !== MB.sel); const nx = w.cells.slice(k + 1).find(c => !st.v[c]) ?? w.cells[Math.min(k + 1, w.cells.length - 1)]; if (k < w.cells.length - 1) MB.sel = nx;
       else { const idx = words.indexOf(w), nw = words.slice(idx + 1).concat(words.slice(0, idx)).find(x => x.cells.some(c => !st.v[c])); if (nw){ MB.sel = nw.cells.find(c => !st.v[c]); MB.dir = nw.d; } } }
-    if (solved()){ st.done = true; st.end = Date.now(); clearInterval(MB.timer); toast("Tebrikler, çözdün!"); }
+    if (solved()){ st.done = true; st.end = Date.now(); toast("Tebrikler, çözdün!"); }
     else if (st.v.every((x, i) => black.has(i) || x)) toast("Bazı harfler yanlış");
     nySave("mini", st); render();
   };
@@ -3285,7 +3327,7 @@ function renderMini(){
     const all = el("button","btn ghost","Çözümü göster"); all.type = "button"; all.onclick = () => { if (!confirm("Çözüm gösterilsin mi?")) return; st.v = sol.map(x => x === "#" ? "" : x); st.done = true; st.gaveUp = true; st.end = Date.now(); nySave("mini", st); render(); };
     acts.append(chk, rev, all); wrap.appendChild(acts);
   } else {
-    const sec = Math.floor((st.end - st.start) / 1000), t = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+    const sec = Math.floor(playMs(st) / 1000), t = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
     const end = el("div","gm-end"); end.append(el("h3", null, st.gaveUp ? "Çözüm" : "Tebrikler!"), el("div","big", st.gaveUp ? "—" : t));
     if (st.helped && !st.gaveUp) end.appendChild(el("p","hint","Harf yardımıyla çözdün."));
     const f = el("div","wg-foot"), sh = el("button","btn","Sonucu paylaş"); sh.type = "button";
@@ -4209,7 +4251,7 @@ function gamePoints(id){
     if (!gDone(id)) return 0;
     if (id === "kelime"){ const s = khLoad(); return s?.won ? Math.max(4, 15 - s.guesses.length * 2) : 2; }
     if (id === "baglanti"){ const s = nyState("baglanti"); return s.won ? Math.max(4, 12 - (s.mist || 0) * 2) : 3; }
-    if (id === "nonogram"){ const s = nonogramState(); const sec = s.end && s.start ? (s.end - s.start) / 1000 : 600; return Math.max(4, 12 - Math.floor(sec / 120) - (s.checks || 0)); }
+    if (id === "nonogram"){ const s = nonogramState(); const sec = s.start ? playMs(s) / 1000 : 600; return Math.max(4, 12 - Math.floor(sec / 120) - (s.checks || 0)); }
     if (id === "harf"){ const s = nyState("harf"); const w = s.words?.length || 6; return w <= 2 ? 12 : w <= 3 ? 10 : w <= 4 ? 8 : 6; }
     return 8;
   } catch(e){ return gDone(id) ? 8 : 0; }

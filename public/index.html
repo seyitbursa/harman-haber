@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Harman Haber | Türkiye gündemi ve haber karşılaştırma</title>
 <meta name="description" content="Harman Haber: Türk haber kaynaklarını tek yerde toplar, bir olayı kimin nasıl verdiğini yan yana gösterir. Haberin özü, her kaynaktan.">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Harman Haber">
+<meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Harman Haber">
 <meta property="og:url" content="https://harmanhaber.app/">
 <meta property="og:description" content="Haberin özü, her kaynaktan.">
@@ -18,7 +22,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Harman Haber" href="/rss.xml">
 <link rel="canonical" href="https://harmanhaber.app/">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Harman Haber","alternateName":"Harman","url":"https://harmanhaber.app/","inLanguage":"tr","description":"Türk haber kaynaklarını tek yerde toplar, bir olayı kimin nasıl verdiğini yan yana gösterir."},{"@type":"Organization","name":"Harman Haber","url":"https://harmanhaber.app/","logo":"https://harmanhaber.app/icons/icon-512.png"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","publisher":{"@id":"https://harmanhaber.app/#org"},"name":"Harman Haber","alternateName":"Harman","url":"https://harmanhaber.app/","inLanguage":"tr","description":"Türk haber kaynaklarını tek yerde toplar, bir olayı kimin nasıl verdiğini yan yana gösterir."},{"@type":"Organization","@id":"https://harmanhaber.app/#org","name":"Harman Haber","url":"https://harmanhaber.app/","logo":"https://harmanhaber.app/icons/icon-512.png"}]}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161E31" media="(prefers-color-scheme: dark)">
@@ -202,6 +206,7 @@ a{color:inherit} button,select,input{font:inherit;color:inherit}
 .empty h4{font-family:var(--head);font-size:calc(20px*var(--fs,1));margin:0 0 6px;color:var(--ink)}
 .empty button{margin-top:12px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:10px 16px;cursor:pointer}
 
+.gizli{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* İskelet */
 .sk{background:linear-gradient(90deg,var(--line) 0 0) no-repeat;border-radius:6px;height:12px;margin:8px 0}
 @media (prefers-reduced-motion:no-preference){.skel .sk{animation:pulse 1.4s ease-in-out infinite}}
@@ -1093,18 +1098,21 @@ footer button{border:0;background:none;color:var(--accent);font-weight:600;paddi
 
 <main class="wrap layout">
   <div class="main">
+    <h1 class="gizli">Türkiye gündemi: aynı haber, farklı kaynakların başlıklarıyla</h1>
     <span id="tickerHome" hidden></span><div class="ticker" id="ticker" aria-label="Hava durumu ve piyasalar"></div>
     <div id="top"></div>
     <div class="sec" id="feedHead"><h3 id="feedTitle">Son haberler</h3><small id="count"></small></div>
     <div class="feed skel" id="feed">
+      <!-- @@ONYUKLEME{ -->
       <div class="row noimg"><div><div class="sk" style="width:30%"></div><div class="sk" style="width:90%;height:16px"></div><div class="sk" style="width:70%;height:16px"></div></div></div>
       <div class="row noimg"><div><div class="sk" style="width:25%"></div><div class="sk" style="width:85%;height:16px"></div><div class="sk" style="width:60%;height:16px"></div></div></div>
       <div class="row noimg"><div><div class="sk" style="width:35%"></div><div class="sk" style="width:80%;height:16px"></div><div class="sk" style="width:65%;height:16px"></div></div></div>
+      <!-- @@ONYUKLEME} -->
     </div>
     <footer>
       <p><b>Harman Haber</b> Türkiye gündemindeki aynı olayı farklı yayınların başlıklarıyla yan yana gösterir.</p>
       <p>Ziyaret istatistikleri çerez kullanmayan ve kişisel veri toplamayan Cloudflare Web Analytics ile tutulur; oyun ve bölüm kullanımı da yalnızca “bugün kaç kez” şeklinde anonim olarak sayılır. Kaydettiğin haberler ve ayarların yalnızca kendi cihazında saklanır.</p>
-      <p><a href="/hakkimizda/">Harman Haber nedir?</a> · <a href="/gundem/">Gündem arşivi</a> · <a href="/karsilastir/">Bir olay, iki manşet</a> · <a href="/rakamlar/">Rakamlarla Türkiye</a> · <a href="/rss.xml">RSS</a></p>
+      <p><a href="/hakkimizda/">Harman Haber nedir?</a> · <a href="/haber/">Haber karşılaştırmaları</a> · <a href="/konu/">Gündem konuları</a> · <a href="/gundem/">Gündem arşivi</a> · <a href="/karsilastir/">Bir olay, iki manşet</a> · <a href="/rakamlar/">Rakamlarla Türkiye</a> · <a href="/resmi-gazete/">Resmî Gazete özeti</a> · <a href="/bulten/">Harman Haftası</a> · <a href="/rss.xml">RSS</a></p>
       <p>Başlık ve özetler yayıncıların RSS akışlarından alınır; habere dokununca orijinal sitede açılır. Haberler, X gündemi ve piyasa verileri yaklaşık 15 dakikada bir yenilenir.</p>
       <p>Kaynak dağılımı çubuğu, haberi hangi kesimden kaynakların verdiğini gösterir; etiketler Reuters Enstitüsü ve Medya Sahipliği İzleme (MOM) değerlendirmelerine dayanır ve Ayarlar’dan değiştirilebilir.</p>
       <p>“Özü” satırları haber metninden Google Gemini ile otomatik çıkarılır ve hata içerebilir; ayrıntı için habere dokun.</p>

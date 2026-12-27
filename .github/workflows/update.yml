@@ -48,6 +48,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
+      - uses: actions/upload-artifact@v4
+        with:
+          name: indexnow
+          path: indexnow.json
+          if-no-files-found: ignore
+          retention-days: 1
 
   deploy:
     needs: build
@@ -102,3 +108,19 @@ jobs:
                   raise SystemExit("GitHub Pages deployed, but the public news files did not reach the built snapshot.")
               time.sleep(20)
           PY
+
+  # Bu turda değişen sayfaları Bing ve IndexNow'u kullanan diğer arama motorlarına bildirir; başarısız olursa yayını etkilemez
+  indexnow:
+    name: Notify IndexNow
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 3
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: indexnow
+      - run: |
+          curl -sS --fail-with-body -m 30 -H "Content-Type: application/json; charset=utf-8" \
+            --data-binary @indexnow.json https://api.indexnow.org/indexnow

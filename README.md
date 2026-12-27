@@ -124,7 +124,10 @@ Webrazzi (genel ve yatırım akışları) ve Egirisim kaynakları; yatırım, tu
 Uygulama tek sayfa olduğu için arama motorları içeriği göremez. Her güncellemede `scripts/static.mjs` şunları üretir:
 - `/konu/<konu>/`: her gündem konusu için özet, “Kim nasıl verdi?” ve haber bağlantıları içeren sabit sayfa (14 gün saklanır).
 - `/gundem/<tarih>/` ve `/gundem/`: son 30 günün günlük gündem arşivi.
-- `/sitemap.xml`, `/robots.txt`, `/rss.xml`.
+- `/haber/` ve `/konu/`: bütün olay ve konu sayfalarının dizini; haber, konu ve gündem sayfaları da birbirine bağlanır.
+- `/sitemap.xml` (`lastmod` yalnız içerik değişince yenilenir), `/robots.txt`, `/rss.xml`, `/llms.txt`.
+- `on-yukleme.html` (yayınlanmaz): `build.mjs` son 20 olayı ana sayfanın HTML’ine koyar; betik çalıştırmayan tarayıcılar da gündemi görür.
+- `indexnow.json` (yayınlanmaz): o turda değişen haber ve konu adresleri, yayından sonra IndexNow ile Bing ve diğer arama motorlarına bildirilir. Anahtar gizli değildir; `public/` altındaki aynı adlı dosyayla eşleşmelidir.
 Konu paylaşımları bu sabit sayfaların adresini kullanır.
 
 ## Sosyal medyaya otomatik paylaşım (isteğe bağlı)

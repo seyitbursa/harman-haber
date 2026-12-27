@@ -131,6 +131,43 @@ try {
     assert.ok(missing.includes('href="https://example.test/yayinci?x=1&amp;y=2"'));
     assert.ok(!missing.includes('href=""'));
   });
+  // Arama görünürlüğü: üç kaynaklı bir olay ve konusuyla ikinci derleme
+  const three = { id: "o1", category: "gundem", date: date(0), first: date(0), neutral: "Meclis </script> bütçeyi kabul etti",
+    items: ["a", "b", "c"].map(x => ({ source: x, title: "Bütçe kabul edildi " + x, url: "https://example.test/" + x, date: date(0), gist: "Bütçe kabul edildi." })) };
+  const run = async (stories, prev) => {
+    await rm(join(fixture, "indexnow.json"), { force: true });
+    const out = await buildStatic({ stories, sources, prev, topics: [{ slug: "butce", title: "Bütçe", storyIds: ["o1"] }] });
+    return { out, ping: JSON.parse(await readFile(join(fixture, "indexnow.json"), "utf8").catch(() => "null")) };
+  };
+  const one = await run([three], { archive: [] });
+  const key = Object.keys(one.out.detailPages)[0];
+  const read2 = f => readFile(join(fixture, "public", f), "utf8");
+  const [haber, konu, haberHub, konuHub, gun, map2, llms, home] = await Promise.all([`haber/${key}/index.html`, "konu/butce/index.html", "haber/index.html", "konu/index.html",
+    `gundem/${one.out.archive[0].date}/index.html`, "sitemap.xml", "llms.txt", "../on-yukleme.html"].map(read2));
+  t("Haber, konu, gündem ve dizin sayfaları birbirine bağlıdır", () => {
+    const h = `href="/haber/${key}/"`;
+    for (const page of [konu, haberHub, gun, home]) assert.ok(page.includes(h));
+    assert.ok(haber.includes('href="/konu/butce/"') && konuHub.includes('href="/konu/butce/"'));
+    assert.ok(map2.includes("<loc>https://harmanhaber.app/haber/</loc>") && map2.includes("<loc>https://harmanhaber.app/konu/</loc>"));
+    assert.ok(llms.startsWith("# Harman Haber\n"));
+  });
+  t("Yapısal veri geçerli JSON'dur ve başlıktaki </script> betiği kapatamaz", () => {
+    const ld = JSON.parse(haber.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(ld[0].name, "Meclis </script> bütçeyi kabul etti");
+    assert.equal(ld[0].publisher.name, "Harman Haber");
+    assert.deepEqual(ld[1].itemListElement.map(x => x.position), [1, 2, 3]);
+  });
+  const same = await run([three], one.out);
+  const more = await run([{ ...three, items: [...three.items, { source: "d", title: "Bütçe geçti", url: "https://example.test/d", date: date(0) }] }], one.out);
+  t("Değişmeyen sayfanın lastmod'u korunur; IndexNow'a yalnız değişen adresler gider", () => {
+    assert.equal(one.ping.urlList.length, 2);
+    assert.equal(same.ping, null);
+    assert.equal(same.out.detailPages[key].mod, one.out.detailPages[key].mod);
+    assert.equal(same.out.topicPages.butce.mod, one.out.topicPages.butce.mod);
+    assert.deepEqual(more.ping.urlList.sort(), [`https://harmanhaber.app/haber/${key}/`, "https://harmanhaber.app/konu/butce/"]);
+  });
+  const keyFile = await readFile(new URL(`../public/${one.ping.key}.txt`, import.meta.url), "utf8");
+  t("IndexNow anahtar dosyası yayın klasöründedir", () => assert.equal(keyFile.trim(), one.ping.key));
 } finally {
   await rm(fixture, { recursive: true, force: true });
 }

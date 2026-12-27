@@ -1,7 +1,7 @@
 // RSS kaynaklarını çeker, birleştirir ve public/news.json dosyasını üretir.
 import Parser from "rss-parser";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { cluster, mergeByGist } from "./cluster.mjs";
+import { cluster, mergeByGist, mergeSplit } from "./cluster.mjs";
 import { getMarkets } from "./markets.mjs";
 import { weeklyBooks } from "./books.mjs";
 import { trendingTopics, matchTopic, SENSITIVE, coherent } from "./topics.mjs";
@@ -206,8 +206,9 @@ const prev = prevJson?.notified || null;     // eski sürümde durum yoksa ilk �
 const sum = await addGists({ stories, prevGists: prevJson?.gists, prevUsage: prevJson?.gistUsage, key: process.env.GEMINI_API_KEY });
 
 // Özetler eklendikten sonra: başlıkları farklı yazılmış ama aynı olayı anlatan haberleri birleştir
-const merged = mergeByGist(stories);
-if (merged){ stories.sort((a, b) => b.date.localeCompare(a.date)); console.log(`Özete göre birleştirilen haber: ${merged}.`); }
+const merged = mergeByGist(stories), joined = mergeSplit(stories);
+if (joined) console.log(`İkiye bölünmüş olaydan birleştirilen: ${joined}.`);
+if (merged || joined){ stories.sort((a, b) => b.date.localeCompare(a.date)); console.log(`Özete göre birleştirilen haber: ${merged}.`); }
 const hlCache = await addHighlights({ stories, prev: prevJson?.hlCache, usage: sum.usage, key: process.env.GEMINI_API_KEY });
 const originCache = await addOrigins({ stories, prev: prevJson?.originCache });
 const checkCands = await factChecks({ stories });

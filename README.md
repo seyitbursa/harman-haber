@@ -13,7 +13,9 @@ Sunucu, veritabanı ya da ücretli servis yok. Repo **public** olduğu sürece G
 ## Özellikler
 
 - **Aynı haber, farklı kaynaklar:** Aynı olayı veren haberler tek kartta toplanır; "3 kaynak daha bu haberi verdi" satırına dokununca diğer kaynakların başlıkları açılır. Gruplama `scripts/cluster.mjs` içinde, başlıklardaki ayırt edici kelimelere bakılarak yapılır. Fazla ya da az birleştiriyorsa `threshold` değerini (varsayılan 0.5) değiştir.
-- **Manşet:** Son 12 saatte en çok kaynağın verdiği olay en üstte büyük kartta gösterilir.
+- **Manşet:** Son 12 saatte en çok kaynağın verdiği olaylar en üstte kaydırılan kartlarda, kaynak sayısı ve “Karşılaştır” düğmesiyle gösterilir.
+- **Çok kaynaklı süzgeci:** “Son haberler” başlığındaki düğme yalnızca en az iki kaynağın verdiği haberleri bırakır.
+- **Geri dönünce aynı yer:** Listeye dönünce kaydırma konumu ve açılmış haber sayısı geri gelir (sekme açık kaldığı sürece `sessionStorage`’da).
 - **Piyasa şeridi:** Dolar, euro, gram ve çeyrek altın, BIST 100. Veri Truncgil Finans’tan, o çalışmazsa Yahoo Finance’ten alınır (`scripts/markets.mjs`).
 - **Gündemde:** Son 12 saatte en az 3 kaynağın bahsettiği konular üstte etiket olarak gösterilir (`scripts/topics.mjs`); dokununca o konunun haberleri süzülür.
 - **YouTube sekmesi:** `feeds.json` içindeki `youtube` listesindeki haber kanallarının son 36 saatteki videoları (kanalların herkese açık RSS akışından, API anahtarı gerekmez; `scripts/youtube.mjs`). Her kanaldan en çok izlenen 8 video ve 4 kısa video alınır; kısa videolar ayrı şeritte gösterilir. Videolar başlıklarındaki ayırt edici kelimelerle haberlere eşleştirilir; eşleşen haberlerde “YouTube’da N video” düğmesi ve konu sayfalarında “YouTube’da” bölümü çıkar. Videolar site içinde youtube-nocookie oynatıcısıyla açılır. Kanallar `type` alanıyla “kurum” ve “gazeteci” olarak ayrılır; gazeteci kanallarında son 7 gün alınır, bu kanallar siyasi olarak etiketlenmez. Okuyucu Ayarlar → YouTube kanalları bölümünden istediği kanalı kapatabilir.
@@ -28,7 +30,7 @@ Sunucu, veritabanı ya da ücretli servis yok. Repo **public** olduğu sürece G
 - **Resmî Gazete:** Günün sayısındaki düzenlemeler sade Türkçe başlık, özet, “kimi etkiler” ve önem derecesiyle (`scripts/resmigazete.mjs`, günde bir Gemini isteği). Sitede “Resmî Gazete” sekmesi, arama motorları için `/resmi-gazete/` ve 30 günlük arşiv sayfaları.
 - **Gündemi dinle:** Günün en çok kaynağın verdiği 10 haberi, başlık ve “Özü” satırıyla cihazın kendi Türkçe sesiyle okur (Web Speech API; ücretsiz, sunucusuz).
 - **Konu sayfaları:** “Gündemde” konularının her biri için ayrı sayfa (`#konu-…`): Gemini ile 2–3 cümlelik tarafsız özet, konunun tüm haberlerinin kaynak dağılımı, “Kim nasıl verdi?” bölümünde hükümete yakın, bağımsız ve muhalefete yakın kaynakların başlıkları yan yana ve zaman sırasına göre tüm haberler. Özetler önbellekte tutulur; konuya en az 2 yeni haber eklendiğinde ya da 3 saatte bir yenilenir.
-- **Paylaş ve haber menüsü:** Her haberin yanında Kaydet, Paylaş (telefonda paylaşım menüsü, bilgisayarda bağlantıyı kopyalar; başlık ve “Özü” cümlesiyle) ve “…” menüsü: kaynağında aç, konuya git, okundu/okunmadı, bu kaynağı gizle, özette hata bildir. Hata bildirimleri `feeds.json` içindeki `notify.reportTopic` ntfy konusuna gider.
+- **Paylaş ve haber menüsü:** Her haberin yanında Kaydet, Paylaş (telefonda paylaşım menüsü, bilgisayarda bağlantıyı kopyalar; başlık ve “Özü” cümlesiyle; birden çok kaynağın verdiği haberde sitedeki karşılaştırma, tek kaynaklı haberde yayıncının bağlantısı) ve “…” menüsü: kaynağında aç, konuya git, okundu/okunmadı, bu kaynağı gizle, özette hata bildir. Hata bildirimleri `feeds.json` içindeki `notify.reportTopic` ntfy konusuna gider.
 - **Oyunlar / Kelime Harmanı:** Wordle benzeri günlük Türkçe kelime oyunu (`#oyun-kelime`). Günün kelimesi, son 36 saatin haberlerinde en az iki farklı haberde geçen 5 harfli sözlük kelimelerinden seçilir (`scripts/wordgame.mjs`); gün boyunca sabit kalır ve son 120 gün içinde tekrar etmez. Çözünce kelimenin geçtiği haberler gösterilir. İstatistik ve seri bilgisi okuyucunun cihazında tutulur. Kelime listesi `public/games/kelimeler.json`, Vikisözlük’ten derlenmiştir (CC BY-SA 4.0).
 - **Diğer günlük oyunlar** (`scripts/games.mjs`, Türkiye saatiyle günde bir kez üretilir):
   - **Manşet Tamamla:** Günün manşetlerinden gizlenen bir kelime ya da özel isim, dört seçenekle.
@@ -48,7 +50,8 @@ Sunucu, veritabanı ya da ücretli servis yok. Repo **public** olduğu sürece G
 - **Namaz vakitleri:** Şehrim’de seçili şehir için günün altı vakti ve sıradaki vakte kalan süre; şeritte sıradaki vakit. Veri Aladhan API’den; Türkiye’de Diyanet hesaplama yöntemi (Diyanet’in yayımladığı vakitlerden 1–2 dakika farklı olabilir), diğer ülkelerde Müslüman Dünya Birliği yöntemi.
 - **Uygulama olarak kurulum (PWA):** Telefonda “Ana ekrana ekle” ile uygulama gibi açılır; internet yokken son indirilen haberler gösterilir.
 - Hata veren akışlar 3 saniye sonra bir kez daha denenir; bozuk XML (tırnaksız öznitelik, kapanmamış etiket) otomatik düzeltilir.
-- Kaynak aç/kapa, kategoriler, arama, kaydetme, okundu işareti, açık/koyu tema.
+- Kaynak aç/kapa, kategoriler, arama, kaydetme, okundu işareti.
+- **Tema:** Ayarlar → Görünüm’den Otomatik (cihaza uyar), Açık ya da Koyu; `<html data-theme>` ile uygulanır, sabit sayfalar da aynı seçimi izler.
 
 ## Okur özellikleri (Kasım 2026)
 
@@ -79,7 +82,7 @@ Başlığa dokununca haber önce sitede (`#h-<olay>`) açılır: ortak başlık,
 
 ## Okuma ayarları
 
-Ayarlar → Okuma: dört yazı boyutu (Küçük %90, Normal, Büyük %115, Çok büyük %130) ve “Kolay okuma” (daha yüksek kontrast, geniş satır aralığı, sistem yazı tipi, sıkıştırılmamış harfler, animasyonsuz). Bütün `font-size` değerleri `calc(…*var(--fs))` ile ölçeklenir; seçim `<head>`deki küçük betikle ilk boyamadan önce uygulanır (cihazda saklanır).
+Ayarlar → Görünüm → Okuma: dört yazı boyutu (Küçük %90, Normal, Büyük %115, Çok büyük %130) ve “Kolay okuma” (daha yüksek kontrast, geniş satır aralığı, sistem yazı tipi, sıkıştırılmamış harfler, animasyonsuz). Bütün `font-size` değerleri `calc(…*var(--fs))` ile ölçeklenir; seçim `<head>`deki küçük betikle ilk boyamadan önce uygulanır (cihazda saklanır).
 
 ## İçerik ekleri (29 Kasım 2026)
 
@@ -103,7 +106,7 @@ Webrazzi (genel ve yatırım akışları) ve Egirisim kaynakları; yatırım, tu
 
 ## Harman Haftası (pazar bülteni)
 
-`scripts/bulletin.mjs` her pazar 07.00’den (TSİ) sonraki ilk güncellemede bölümlü bir sayı hazırlar: 🇹🇷 Türkiye Gündemi ve 🌍 Dünya Gündemi (son 7 günün detay sayfaları ve günlük gündem arşivinden), 💻 Teknoloji, 🤖 Yapay Zekâ Gündemi ve 🔬 Bilim ve Sağlık (`scripts/intl.mjs` ile 3 saatte bir toplanan uluslararası kaynak havuzundan: TechCrunch, The Verge, Ars Technica, Wired, Engadget, MIT Technology Review, Rest of World, ScienceDaily, ScienceAlert, Medical Xpress, New Scientist; liste `data/bulten-kaynaklar.json`). Dünya haberleri birden çok yayının verip vermediğine göre sıralanır, haber metinlerinin başı okunur; her madde 3-5 cümle (ne oldu, bağlam, neden önemli), üstte emojili kanca satırı, sonda haftanın rakamı. Yalnızca verilen bilgiler kullanılır, tarafsız dil zorunludur. Sayılar `/bulten/<n>/` ve `/bulten/` adreslerinde, RSS’te ve site haritasında yer alır; ntfy abonelerine bildirim gider; sitede Keşfet kartı ve pazar günleri Tümü’nde kapatılabilir bant çıkar. Elle üretmek için `FORCE_BULLETIN=1`.
+`scripts/bulletin.mjs` her pazar 07.00’den (TSİ) sonraki ilk güncellemede bölümlü bir sayı hazırlar: 🇹🇷 Türkiye Gündemi ve 🌍 Dünya Gündemi (son 7 günün detay sayfaları ve günlük gündem arşivinden), 💻 Teknoloji, 🤖 Yapay Zekâ Gündemi ve 🔬 Bilim ve Sağlık (`scripts/intl.mjs` ile 3 saatte bir toplanan uluslararası kaynak havuzundan: TechCrunch, The Verge, Ars Technica, Wired, Engadget, MIT Technology Review, Rest of World, ScienceDaily, ScienceAlert, Medical Xpress, New Scientist; liste `data/bulten-kaynaklar.json`). Dünya haberleri birden çok yayının verip vermediğine göre sıralanır, haber metinlerinin başı okunur; her madde 3-5 cümle (ne oldu, bağlam, neden önemli), üstte emojili kanca satırı, sonda haftanın rakamı. Yalnızca verilen bilgiler kullanılır, tarafsız dil zorunludur. Sayılar `/bulten/<n>/` ve `/bulten/` adreslerinde, RSS’te ve site haritasında yer alır; ntfy abonelerine bildirim gider; sitede Keşfet kartı ve bölüm kısayolu çıkar; yeni sayı ilk üç gün kısayolların başındadır. Elle üretmek için `FORCE_BULLETIN=1`.
 
 ## Performans
 
@@ -115,6 +118,7 @@ Webrazzi (genel ve yatırım akışları) ve Egirisim kaynakları; yatırım, tu
 
 - **Konu eşleştirme** (`scripts/topics.mjs`): kısa kelimeler yalnızca ekli biçimleriyle eşleşir (fon ≠ fonksiyon); suç, soruşturma ve dava konularında ve konunun baskın kategorisinden farklı kategorideki haberlerde konu kelimelerinin hepsi başlıkta geçmelidir. Birden çok kişiyi kapsayan tek ad (ör. "Serdar") konu olamaz.
 - **Aynı olayın birleştirilmesi** (`mergeByGist`, `scripts/cluster.mjs`): başlıkları farklı yazılmış haberler “Özü” özetlerinin benzerliği, ortak özel isimler ve 12 saatlik pencereyle tek olayda toplanır.
+- **İkiye bölünmüş olay** (`mergeSplit`, `scripts/cluster.mjs`): ortak kaynağı olduğu için ilk geçişlerde ayrı kalan iki hikâye, başlıklarının en az yarısı çok benzerse birleşir; her kaynaktan tek haber kalır, çıkarılanların adresi `also` alanındadır.
 - **Ortak başlık**: 3 ve daha fazla kaynağın verdiği olaylarda kartta tek bir yayıncının başlığı yerine Gemini’nin yazdığı tarafsız “kim ne yaptı” başlığı gösterilir; her yayıncının özgün başlığı “başlıkları karşılaştır” panelinde.
 - **Konu tutarlılığı** (`coherent`, `scripts/topics.mjs`): tek kelimelik ya da tamamı özel ad olan konu adlarında (“İHA”, “Suudi Arabistan”) haber, konu adı dışında ana olayla en az iki ayırt edici kelime ya da bir özel ad ve bir kelime paylaşmıyorsa konuya girmez; başlıklarda küçük harfle de geçen tek kelimeler (“yıldız”) konu olamaz; tek habere inen konu düşer. Detay sayfasındaki zaman çizelgesi ayrıca o habere benzemeyen olayları göstermez.
 - **Regresyon testleri** (`scripts/test.mjs`): her güncellemeden önce çalışır; başarısız olursa yayın yapılmaz.

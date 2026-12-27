@@ -99,3 +99,49 @@ export function mergeByGist(stories, { hours = 12, threshold = 0.45 } = {}) {
   if (merged) { const keep = new Set(docs.filter(Boolean).map(d => d.s)); for (let i = stories.length - 1; i >= 0; i--) if (!keep.has(stories[i])) stories.splice(i, 1); }
   return merged;
 }
+
+// Üçüncü geçiş: aynı kaynak bir olay için iki ayrı haber geçtiğinde (ölüm haberi ve başsağlığı gibi) ilk iki geçiş
+// olayı ikiye böler; çünkü ortak kaynağı olan hikâyeler orada birleşmez. Burada yalnızca başlıklara, sıkı bir ölçüyle bakılır:
+// küçük hikâyedeki başlıkların en az yarısının (ve en az ikisinin) öbür hikâyede çok benzer bir karşılığı olmalıdır.
+// Her kaynaktan tek haber kalır (olayın geneline en çok benzeyen); çıkarılanın adresi "also" alanında durur ki eski bağlantısı açılsın.
+export function mergeSplit(stories, { hours = 6, threshold = 0.6 } = {}) {
+  const lowerSeen = new Set(), df = new Map(); let total = 0;
+  const docs = stories.map(s => ({ s, T: s.items.map(i => tokens(i.title)), src: new Set(s.items.map(i => i.source)) }));
+  stories.forEach(s => s.items.forEach(i => rawWords(i.title).forEach(w => { if (/^\p{Ll}/u.test(w)) lowerSeen.add(w); })));
+  docs.forEach(d => { d.P = d.s.items.map(i => propers(i.title, lowerSeen)); d.T.forEach(T => { total++; T.forEach(w => df.set(w, (df.get(w) || 0) + 1)); }); });
+  const idf = w => Math.log(total / (df.get(w) || 1)), weight = T => [...T].reduce((n, w) => n + idf(w), 0);
+  const same = (a, i, b, j) => {
+    if (![...a.P[i]].some(w => b.P[j].has(w))) return false;         // ortak özel ad şart
+    const shared = [...a.T[i]].filter(w => b.T[j].has(w));
+    return shared.length >= 3 && weight(new Set(shared)) / Math.min(weight(a.T[i]), weight(b.T[j])) >= threshold;
+  };
+  let merged = 0;
+  for (let a = 0; a < docs.length; a++) {
+    const A = docs[a]; if (!A || A.src.size < 2) continue;
+    for (let b = a + 1; b < docs.length; b++) {
+      const B = docs[b]; if (!B || B.src.size < 2) continue;
+      // Yayın aralıkları arasında en fazla birkaç saat olmalı
+      const gap = Math.max(new Date(A.s.first || A.s.date), new Date(B.s.first || B.s.date)) - Math.min(new Date(A.s.date), new Date(B.s.date));
+      if (gap > hours * 3600e3) continue;
+      if (![...B.src].some(x => A.src.has(x))) continue;             // ortak kaynağı olmayanlara mergeByGist bakar
+      const [S, L] = A.T.length <= B.T.length ? [A, B] : [B, A];
+      const hits = S.T.filter((_, i) => L.T.some((_, j) => same(S, i, L, j))).length;
+      if (hits < 2 || hits < S.T.length / 2) continue;
+      const na = A.T.length, U = { T: [...A.T, ...B.T], P: [...A.P, ...B.P] }, all = [...A.s.items, ...B.s.items];
+      const fit = k => U.T.filter((_, x) => x !== k && same(U, k, U, x)).length;
+      const pick = all.map((_, k) => k).slice(0, na), dropped = [];
+      for (let k = na; k < all.length; k++) {
+        const x = pick.findIndex(p => all[p].source === all[k].source);
+        if (x < 0) pick.push(k);
+        else if (fit(k) > fit(pick[x])) { dropped.push(pick[x]); pick[x] = k; }
+        else dropped.push(k);
+      }
+      A.s.items = pick.map(k => all[k]); A.T = pick.map(k => U.T[k]); A.P = pick.map(k => U.P[k]); B.src.forEach(x => A.src.add(x));
+      A.s.also = [...(A.s.also || []), ...(B.s.also || []), ...dropped.map(k => all[k].url)];
+      A.s.first = [A.s.first || A.s.date, B.s.first || B.s.date].sort()[0]; A.s.date = [A.s.date, B.s.date].sort().at(-1);
+      docs[b] = null; merged++;
+    }
+  }
+  if (merged) { const keep = new Set(docs.filter(Boolean).map(d => d.s)); for (let i = stories.length - 1; i >= 0; i--) if (!keep.has(stories[i])) stories.splice(i, 1); }
+  return merged;
+}

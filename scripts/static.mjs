@@ -33,9 +33,11 @@ async function page({ path, title, desc, body, jsonld, appLink, image = SITE + "
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Harman Haber" href="/rss.xml">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
+<script>try{var t=JSON.parse(localStorage.getItem("gk-tema"))}catch(e){}document.documentElement.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"</script>
 <style>
-:root{--paper:#F4F6F9;--surface:#fff;--ink:#14213D;--ink-2:#4F5A70;--ink-3:#737D92;--line:#E2E6ED;--accent:#2350E6;--g-hukumet:#6D28D9;--g-bagimsiz:#94A3B8;--g-muhalefet:#0F766E}
-@media (prefers-color-scheme:dark){:root{--paper:#0E1424;--surface:#161E31;--ink:#E9EDF5;--ink-2:#B4BDCE;--ink-3:#8C96AA;--line:#28324B;--accent:#8AA4FF}}
+:root{--paper:#F4F6F9;--surface:#fff;--ink:#14213D;--ink-2:#4F5A70;--ink-3:#737D92;--line:#E2E6ED;--accent:#2350E6;--g-hukumet:#6D28D9;--g-bagimsiz:#64748B;--g-muhalefet:#0F766E}
+:root[data-theme="dark"]{--paper:#0E1424;--surface:#161E31;--ink:#E9EDF5;--ink-2:#B4BDCE;--ink-3:#8C96AA;--line:#28324B;--accent:#8AA4FF;color-scheme:dark} :root[data-theme="dark"] .cta{color:#0E1424}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#0E1424;--surface:#161E31;--ink:#E9EDF5;--ink-2:#B4BDCE;--ink-3:#8C96AA;--line:#28324B;--accent:#8AA4FF}}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 .w{max-width:760px;margin:0 auto;padding:16px}
 header{background:var(--surface);border-bottom:1px solid var(--line)} header .w{display:flex;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}

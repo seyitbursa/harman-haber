@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { wordHit, matchTopic, SENSITIVE } from "./topics.mjs";
-import { mergeByGist } from "./cluster.mjs";
+import { mergeByGist, mergeSplit } from "./cluster.mjs";
 let n = 0; const t = (name, fn) => { fn(); n++; console.log("  ✓ " + name); };
 
 t("Kısa kelime yalnızca ekli biçimiyle eşleşir (fon ≠ fonksiyon)", () => {
@@ -40,6 +40,21 @@ t("Aynı açıklamayı farklı başlıklarla veren haberler özete göre birleş
   assert.equal(tr[0].items.length, 3);
   assert.ok(st.some(s => s.id === "d"), "ilgisiz Trump haberi ayrı kalmalı");
   assert.ok(st.some(s => s.id === "g") && st.some(s => s.id === "k"), "Gazze ve Kiev saldırıları ayrı kalmalı");
+});
+t("Ortak kaynağı olan ikiye bölünmüş olay birleşir, her kaynaktan tek haber kalır", () => {
+  const mk = (id, titles) => ({ id, category: "gundem", date: "2026-12-27T10:00:00Z", first: "2026-12-27T09:00:00Z", items: Object.entries(titles).map(([source, title]) => ({ source, title, url: id + "-" + source })) });
+  const st = [
+    mk("a", { ntv: "Van Muradiye afet bölgesi ilan edildi", trt: "Muradiye Genel Hayata Etkili Afet Bölgesi ilan edildi", ahaber: "Van'da deprem sonrası eğitime ara uzatıldı" }),
+    mk("b", { haberturk: "Muradiye, afet bölgesi ilan edildi", ahaber: "Van Muradiye genel hayata etkili afet bölgesi ilan edildi", ekonomim: "Van'ın Muradiye ilçesi afet bölgesi ilan edildi" }),
+    mk("c", { ntv: "Van Muradiye'de hasar tespit çalışmaları tamamlandı", trt: "Van'da hasar tespit çalışmaları tamamlandı" }),
+    ...Array.from({ length: 40 }, (_, k) => mk("f" + k, { x: "Konu " + k + " hakkında farklı bir gelişme yaşandı" })),
+  ];
+  assert.equal(mergeSplit(st), 1);
+  const s = st.find(x => x.id === "a");
+  assert.deepEqual(s.items.map(i => i.source).sort(), ["ahaber", "ekonomim", "haberturk", "ntv", "trt"]);
+  assert.match(s.items.find(i => i.source === "ahaber").title, /afet bölgesi/);
+  assert.deepEqual(s.also, ["a-ahaber"]);
+  assert.ok(st.some(x => x.id === "c"), "hasar tespiti ayrı olay olarak kalmalı");
 });
 import { trendingTopics } from "./topics.mjs";
 t("Birden çok kişiyi kapsayan tek ad konu olmaz (Serdar)", () => {

@@ -5,6 +5,9 @@ import { createHash } from "node:crypto";
 const P = f => new URL("../public/" + f, import.meta.url);
 const h = s => createHash("sha256").update(s).digest("hex").slice(0, 10);
 let html = await readFile(P("index.html"), "utf8");
+// Ana sayfanın betiksiz hâli (static.mjs üretir); dosya yoksa iskelet kalır
+const pre = await readFile(new URL("../on-yukleme.html", import.meta.url), "utf8").catch(() => null);
+if (pre) html = html.replace(/<!-- @@ONYUKLEME\{ -->[\s\S]*?<!-- @@ONYUKLEME\} -->/, () => pre).replace('class="feed skel" id="feed"', 'class="feed" id="feed"');
 const sOpen = html.indexOf("<style>"), sClose = html.indexOf("</style>", sOpen);
 const css = html.slice(sOpen + 7, sClose);
 const jOpen = html.indexOf("<script>"), jClose = html.indexOf("</script>", jOpen);
